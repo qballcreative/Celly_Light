@@ -1,0 +1,159 @@
+// Celly Light - QBall Creative - MIT licence
+// NHL score data from the public (unofficial) NHL web API, read directly by the device.
+#include "League.h"
+#include <WiFiClientSecure.h>
+#include <HTTPClient.h>
+#include <ArduinoJson.h>
+
+namespace {
+  const char* API = "https://api-web.nhle.com/v1";
+
+  time_t parseUtc(const char* s) {                       // "2026-12-04T01:00:00Z"
+    int y, mo, d, h, mi, se;
+    if (!s || sscanf(s, "%d-%d-%dT%d:%d:%d", &y, &mo, &d, &h, &mi, &se) != 6) return 0;
+    // days from civil date (no timezone involved)
+    y -= mo <= 2;
+    long era = (y >= 0 ? y : y - 399) / 400;
+    unsigned yoe = (unsigned)(y - era * 400);
+    unsigned doy = (153 * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1;
+    unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    long days = era * 146097L + (long)doe - 719468L;
+    return (time_t)(days * 86400L + h * 3600L + mi * 60L + se);
+  }
+
+  GameState parseState(const char* s) {
+    if (!s) return GameState::None;
+    if (!strcmp(s, "FUT")) return GameState::Scheduled;
+    if (!strcmp(s, "PRE")) return GameState::PreGame;
+    if (!strcmp(s, "LIVE") || !strcmp(s, "CRIT")) return GameState::Live;
+    if (!strcmp(s, "FINAL") || !strcmp(s, "OFF")) return GameState::Final;
+    return GameState::Scheduled;
+  }
+
+  // GET a URL and parse it with a filter so only the fields we need use memory.
+  bool getJson(const String& url, JsonDocument& doc, JsonDocument& filter) {
+    WiFiClientSecure client;
+    client.setInsecure();                                // no certificate store on the device
+    HTTPClient http;
+    http.useHTTP10(true);                                // no chunked encoding: lets us stream-parse
+    http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS); // ".../week/now" redirects to a dated URL
+    http.setTimeout(8000);
+    if (!http.begin(client, url)) return false;
+    int code = http.GET();
+    if (code != 200) {
+      Serial.printf("[NHL] HTTP %d for %s\n", code, url.c_str());
+      http.end();
+      return false;
+    }
+    DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
+    http.end();
+    if (err) Serial.printf("[NHL] JSON error: %s\n", err.c_str());
+    return !err;
+  }
+
+  void readTeams(JsonVariantConst g, GameInfo& out) {
+    strlcpy(out.home, g["homeTeam"]["abbrev"] | "", sizeof(out.home));
+    strlcpy(out.away, g["awayTeam"]["abbrev"] | "", sizeof(out.away));
+    out.homeScore = g["homeTeam"]["score"] | 0;          // absent before puck drop
+    out.awayScore = g["awayTeam"]["score"] | 0;
+  }
+}
+
+class NhlLeague : public League {
+public:
+  const char* name() const override { return "NHL"; }
+
+  bool findNextGame(const char* team, GameInfo& out) override {
+    JsonDocument filter;
+    JsonObject g = filter["games"].add<JsonObject>();
+    g["id"] = true;
+    g["startTimeUTC"] = true;
+    g["gameState"] = true;
+    g["homeTeam"]["abbrev"] = true;
+    g["homeTeam"]["score"] = true;
+    g["awayTeam"]["abbrev"] = true;
+    g["awayTeam"]["score"] = true;
+
+    filter["nextStartDate"] = true;
+
+    // This week's schedule; if nothing is left this week, next week's
+    JsonDocument doc;
+    if (!getJson(String(API) + "/club-schedule/" + team + "/week/now", doc, filter)) return false;
+    for (int pass = 0; pass < 2; pass++) {
+      for (JsonVariantConst game : doc["games"].as<JsonArrayConst>()) {
+        GameState st = parseState(game["gameState"]);
+        if (st == GameState::Final) continue;
+        out = GameInfo();
+        out.valid = true;
+        out.id = game["id"] | 0;
+        out.startUtc = parseUtc(game["startTimeUTC"]);
+        out.state = st;
+        readTeams(game, out);
+        return out.id != 0;
+      }
+      String next = doc["nextStartDate"] | "";
+      if (pass == 1 || next.length() == 0) break;
+      doc.clear();
+      if (!getJson(String(API) + "/club-schedule/" + team + "/week/" + next, doc, filter)) return false;
+    }
+    out = GameInfo();
+    return true;                                         // success, but no upcoming game
+  }
+
+  int gamesOn(const char* date, GameInfo* out, int max) override {
+    JsonDocument filter;
+    JsonObject g = filter["games"].add<JsonObject>();
+    g["id"] = true;
+    g["startTimeUTC"] = true;
+    g["gameState"] = true;
+    g["period"] = true;
+    g["homeTeam"]["abbrev"] = true;
+    g["homeTeam"]["score"] = true;
+    g["awayTeam"]["abbrev"] = true;
+    g["awayTeam"]["score"] = true;
+    JsonDocument doc;
+    // (not /score/now: that stays on the previous day until around midday Eastern)
+    if (!getJson(String(API) + "/score/" + date, doc, filter)) return -1;
+    int n = 0;
+    for (JsonVariantConst game : doc["games"].as<JsonArrayConst>()) {
+      if (n >= max) break;
+      GameInfo& o = out[n];
+      o = GameInfo();
+      o.valid = true;
+      o.id = game["id"] | 0;
+      o.startUtc = parseUtc(game["startTimeUTC"]);
+      o.state = parseState(game["gameState"]);
+      o.period = game["period"] | 0;
+      readTeams(game, o);
+      if (o.id) n++;
+    }
+    return n;
+  }
+
+  bool refresh(GameInfo& game) override {
+    if (!game.id) return false;
+    JsonDocument filter;
+    filter["gameState"] = true;
+    filter["startTimeUTC"] = true;
+    filter["homeTeam"]["abbrev"] = true;
+    filter["homeTeam"]["score"] = true;
+    filter["awayTeam"]["abbrev"] = true;
+    filter["awayTeam"]["score"] = true;
+    filter["periodDescriptor"]["number"] = true;
+    filter["clock"]["inIntermission"] = true;
+
+    JsonDocument doc;
+    if (!getJson(String(API) + "/gamecenter/" + game.id + "/landing", doc, filter)) return false;
+    GameState st = parseState(doc["gameState"]);
+    if (st == GameState::Live && (doc["clock"]["inIntermission"] | false)) st = GameState::Intermission;
+    game.state = st;
+    game.period = doc["periodDescriptor"]["number"] | 0;
+    time_t start = parseUtc(doc["startTimeUTC"]);
+    if (start) game.startUtc = start;
+    readTeams(doc.as<JsonVariantConst>(), game);
+    return true;
+  }
+};
+
+static NhlLeague nhl;
+League& activeLeague() { return nhl; }

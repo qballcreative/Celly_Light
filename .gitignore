@@ -1,0 +1,8 @@
+.pio/
+.vscode/
+*.bin
+test/logic/celly_test
+!docs/firmware/*.bin
+test/improv/improv_test
+.DS_Store
+enclosure/

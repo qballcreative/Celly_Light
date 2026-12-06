@@ -1,0 +1,16 @@
+{
+  "name": "Celly Light",
+  "version": "0.1.9",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/celly-light-8mb.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

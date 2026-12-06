@@ -1,0 +1,11 @@
+# Celly Light in the Wokwi simulator (VS Code: install the Wokwi extension,
+# build the "wokwi" environment, then run "Wokwi: Start Simulator").
+[wokwi]
+version = 1
+firmware = '.pio/build/wokwi/firmware.bin'
+elf = '.pio/build/wokwi/firmware.elf'
+
+# Open the control page at http://localhost:8180 while the simulation runs
+[[net.forward]]
+from = "localhost:8180"
+to = "target:80"
