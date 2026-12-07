@@ -30,7 +30,11 @@
   .note { color:var(--dim); font-size:.85rem; }
   a.btn { display:inline-block; padding:6px 12px; border-radius:7px; background:var(--red); color:#fff; font-weight:700; text-decoration:none; font-size:.9rem; }
   a.logo { display:inline-flex; align-items:center; justify-content:center; width:200px; height:44px; margin:3px 0; border:1px solid var(--line); border-radius:7px; box-sizing:border-box; }
-  a.logo:hover { border-color:var(--gold); }
+  a.logo:hover { filter:brightness(1.1); }
+  a.logo.ca { border:0; background:linear-gradient(90deg,#d52b1e 0 12px,#fff 12px calc(100% - 12px),#d52b1e calc(100% - 12px)); }
+  a.logo.ca img { height:23px; }
+  a.logo.us { border:0; height:50px; padding-bottom:10px; background:linear-gradient(#3c3b6e,#3c3b6e) top/100% calc(100% - 10px) no-repeat, repeating-linear-gradient(90deg,#b22234 0 7px,#fff 7px 14px); }
+  a.logo.us img { height:22px; }
   a.logo img { height:25px; display:block; }
   a.btn:hover { filter:brightness(1.12); }
   .soon { color:var(--dim); font-size:.85rem; }
