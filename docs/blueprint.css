@@ -1,5 +1,5 @@
 /* Celly Light: blueprint style, matching the assembly guide */
-:root { --bg:#163f73; --grid:#2a5a94; --ink:#eef5ff; --dim:#9fd3ff; --hid:#a8c4e6; --acc:#ffd166; --red:#ff8a80; --panel:rgba(10,36,70,.55); }
+:root { --bg:#163f73; --grid:#2a5a94; --ink:#eef5ff; --dim:#9fd3ff; --hid:#a8c4e6; --acc:#ffd166; --red:#ff8a80; --panel:#12365f; }
 * { box-sizing:border-box; }
 html { background:var(--bg); }
 body { margin:0; color:var(--ink); font:15.5px/1.6 Verdana,"DejaVu Sans",Geneva,system-ui,sans-serif;
@@ -7,7 +7,7 @@ body { margin:0; color:var(--ink); font:15.5px/1.6 Verdana,"DejaVu Sans",Geneva,
   background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
   background-size:24px 24px; background-attachment:fixed; }
 .sheet { max-width:1000px; margin:22px auto; padding:8px; border:2px solid var(--ink); }
-.sheet-in { border:1px solid var(--ink); padding:22px 28px 20px; min-height:calc(100vh - 80px); display:flex; flex-direction:column; }
+.sheet-in { background-color:var(--bg); background-image:linear-gradient(#22508a 1px,transparent 1px),linear-gradient(90deg,#22508a 1px,transparent 1px); background-size:24px 24px; border:1px solid var(--ink); padding:22px 28px 20px; min-height:calc(100vh - 80px); display:flex; flex-direction:column; }
 @media (max-width:640px){ .sheet{margin:8px;padding:4px} .sheet-in{padding:16px 14px} }
 
 nav { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; border-bottom:1px solid var(--ink); padding-bottom:10px; margin-bottom:22px; }
@@ -24,6 +24,10 @@ p { margin:0 0 12px; }
 a { color:var(--acc); }
 code { border:1px solid var(--grid); padding:0 5px; font-size:.88em; }
 .dim, .note { color:var(--dim); font-size:.86rem; }
+
+/* solid text panel, so the grid doesn't run behind the words */
+.panel { background:var(--panel); border:1px solid var(--grid); padding:14px 18px; margin:0 0 12px; }
+.panel > :last-child { margin-bottom:0; }
 
 /* callout box like the guide's notes */
 .callout { border:1px dashed var(--acc); border-left:4px solid var(--acc); background:var(--panel); padding:12px 14px; font-size:.9rem; margin:10px 0; }

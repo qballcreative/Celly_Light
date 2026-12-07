@@ -11,6 +11,10 @@
 .hero { display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:34px; align-items:start; }
 .hero img.draw { width:100%; height:auto; display:block; }
 .hero .k2 { color:var(--acc); font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; }
+dl.qa { margin:0; font-size:.9rem; }
+dl.qa dt { color:var(--acc); font-weight:bold; margin-top:10px; }
+dl.qa dt:first-child { margin-top:0; }
+dl.qa dd { margin:2px 0 0; }
 .go { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:22px 0 6px; }
 .go a { display:block; border:1px solid var(--ink); background:var(--panel); padding:14px 16px; text-decoration:none; color:var(--ink); }
 .go a:hover { border-color:var(--acc); }
@@ -18,8 +22,10 @@
 .go b { letter-spacing:1px; text-transform:uppercase; font-size:.9rem; }
 .go span.d { display:block; color:var(--dim); font-size:.82rem; margin-top:6px; }
 ul.spec { list-style:none; padding:0; margin:0; font-size:.9rem; }
-ul.spec li { padding:5px 0; border-bottom:1px solid var(--grid); }
-ul.spec li span { color:var(--dim); display:inline-block; width:110px; font-size:.78rem; text-transform:uppercase; letter-spacing:1px; }
+ul.spec li { padding:6px 0 6px 120px; border-bottom:1px solid var(--grid); position:relative; }
+ul.spec li:last-child { border-bottom:0; }
+ul.spec li span { color:var(--dim); position:absolute; left:0; top:8px; width:112px; font-size:.74rem; text-transform:uppercase; letter-spacing:1px; }
+@media (max-width:480px){ ul.spec li{padding-left:0} ul.spec li span{position:static;display:block} }
 @media (max-width:720px){ .hero{grid-template-columns:1fr} .hero img.draw{max-width:240px;margin:0 auto} }
 </style>
 </head>
@@ -37,8 +43,29 @@ ul.spec li span { color:var(--dim); display:inline-block; width:110px; font-size
         <a href="parts.html"><span class="num">2</span><b>Parts list</b><span class="d">Every electronic part, screw and filament, with Amazon.com and Amazon.ca links.</span></a>
       </div>
 
+      <h2>How it works</h2>
+      <div class="panel">
+        <dl class="qa">
+          <dt>What does it react to?</dt><dd>Live NHL score data over your WiFi, not your TV. During a game it checks the score every few seconds.</dd>
+          <dt>Is there a delay?</dt><dd>A goal usually shows up in the data a few seconds after it happens. If your TV or stream runs behind, set a broadcast delay (up to 2 minutes) so the light goes off when you see the goal, not before.</dd>
+          <dt>Which teams?</dt><dd>All 32 NHL teams. Pick your team plus up to 5 more; it celebrates in each team's colours.</dd>
+          <dt>Subscription?</dt><dd>None. No account, no app and no cloud service: the light gets the scores itself. Phone alerts before games are optional and free.</dd>
+        </dl>
+      </div>
+
+      <h2>Before you start</h2>
+      <div class="panel">
+        <ul class="spec">
+          <li><span>Parts cost</span>About $40–60 in electronics per light. Most parts come in multipacks, so a first order costs more and leaves spares.</li>
+          <li><span>Printing</span>6 build plates in PETG, about a day of print time. No supports.</li>
+          <li><span>Build time</span>An evening for wiring and assembly.</li>
+          <li><span>Skills</span>Basic soldering (about 20 joints) and setting heat-set inserts with a soldering iron.</li>
+          <li><span>You need</span>A 3D printer, a soldering iron and a computer with Chrome or Edge to install the firmware.</li>
+        </ul>
+      </div>
+
       <h2>Specification</h2>
-      <ul class="spec">
+      <div class="panel"><ul class="spec">
         <li><span>Controller</span>ESP32-S3 DevKitC-1 (8 MB)</li>
         <li><span>Light</span>24-LED WS2812B ring under a clear dome</li>
         <li><span>Sound</span>MAX98357A amp, 40 mm 3 W speaker</li>
@@ -46,7 +73,7 @@ ul.spec li span { color:var(--dim); display:inline-block; width:110px; font-size
         <li><span>Enclosure</span>3D printed PETG, no glue, no supports</li>
         <li><span>Mounting</span>Twist-lock stand: table, wall or ceiling</li>
         <li><span>Firmware</span>Open source, MIT licence</li>
-      </ul>
+      </ul></div>
 
       <h2>Print files &amp; assembly guide</h2>
       <p class="dim">The printable parts and the illustrated assembly guide will be on MakerWorld. Link coming soon.</p>
