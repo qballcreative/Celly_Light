@@ -3,91 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Celly Light: Install the firmware</title>
-<meta name="description" content="Install Celly Light firmware on your ESP32-S3 straight from the browser. No software to install.">
-<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<title>Celly Light: DIY WiFi NHL goal light</title>
+<meta name="description" content="Celly Light is a DIY WiFi goal light for NHL fans. Install the firmware from your browser and get the parts list.">
+<link rel="icon" href="qball-logo.png">
+<link rel="stylesheet" href="blueprint.css">
 <style>
-  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e; --red:#d62828; --gold:#f2b134; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 60px; }
-  header { display:flex; align-items:center; gap:18px; margin-bottom:8px; }
-  header img { width:64px; height:auto; }
-  h1 { font-size:2rem; margin:0; letter-spacing:.5px; }
-  h1 span { color:var(--red); }
-  .tag { color:var(--dim); margin:0 0 28px; }
-  h2 { font-size:1.15rem; margin:34px 0 12px; color:var(--gold); text-transform:uppercase; letter-spacing:1px; }
-  ol { padding-left:1.3em; } li { margin:6px 0; }
-  .boards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; margin-top:10px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
-  .card h3 { margin:0 0 4px; font-size:1.05rem; }
-  .card p { margin:0 0 14px; color:var(--dim); font-size:.9rem; }
-  .btn { display:inline-block; width:100%; padding:13px 16px; border:0; border-radius:9px; background:var(--red); color:#fff;
-         font-weight:700; font-size:1rem; cursor:pointer; }
-  .btn:hover { filter:brightness(1.12); }
-  .note { background:#1c2128; border-left:4px solid var(--gold); padding:12px 14px; border-radius:6px; color:var(--dim); font-size:.92rem; }
-  .warn { color:#ff8a80; font-size:.9rem; }
-  code { background:#1c2128; padding:1px 6px; border-radius:5px; }
-  a { color:#79c0ff; }
-  footer { margin-top:44px; color:var(--dim); font-size:.85rem; border-top:1px solid var(--line); padding-top:16px; }
+.hero { display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:34px; align-items:start; }
+.hero img.draw { width:100%; height:auto; display:block; }
+.hero .k2 { color:var(--acc); font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase; }
+.go { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin:22px 0 6px; }
+.go a { display:block; border:1px solid var(--ink); background:var(--panel); padding:14px 16px; text-decoration:none; color:var(--ink); }
+.go a:hover { border-color:var(--acc); }
+.go .num { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--acc); color:var(--bg); font-weight:bold; font-size:.78rem; align-items:center; justify-content:center; margin-right:8px; }
+.go b { letter-spacing:1px; text-transform:uppercase; font-size:.9rem; }
+.go span.d { display:block; color:var(--dim); font-size:.82rem; margin-top:6px; }
+ul.spec { list-style:none; padding:0; margin:0; font-size:.9rem; }
+ul.spec li { padding:5px 0; border-bottom:1px solid var(--grid); }
+ul.spec li span { color:var(--dim); display:inline-block; width:110px; font-size:.78rem; text-transform:uppercase; letter-spacing:1px; }
+@media (max-width:720px){ .hero{grid-template-columns:1fr} .hero img.draw{max-width:240px;margin:0 auto} }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="qball-logo.png" alt="QBall Creative">
-    <div><h1>Celly Light <span>Installer</span></h1></div>
-  </header>
-  <p class="tag">Goal celebrations for the game you're watching. Install or update the firmware right from this page. Nothing to download.</p>
+<div class="sheet"><div class="sheet-in">
+  <nav><a class="brand" href="index.html">CELLY <span>LIGHT</span></a><a href="index.html" class="on">Home</a><a href="install.html">Install</a><a href="parts.html">Parts</a><a href="https://github.com/qballcreative/Celly_Light">GitHub</a></nav>
+  <div class="hero">
+    <img class="draw" src="img/elevation.svg" alt="Celly Light front elevation drawing">
+    <div>
+      <h1>Celly Light</h1>
+      <p class="sub">A DIY WiFi goal light for NHL fans. It follows your team's game and celebrates every goal with a light show and a goal horn.</p>
 
-  <p class="note" style="margin-bottom:6px">Still gathering parts? See the <a href="parts.html"><b>parts list</b></a> (contains affiliate links).</p>
+      <div class="go">
+        <a href="install.html"><span class="num">1</span><b>Install firmware</b><span class="d">Flash the ESP32-S3 from your browser and set up WiFi. Nothing to download.</span></a>
+        <a href="parts.html"><span class="num">2</span><b>Parts list</b><span class="d">Every electronic part, screw and filament, with Amazon.com and Amazon.ca links.</span></a>
+      </div>
 
-  <h2>1 · Connect</h2>
-  <ol>
-    <li>Use <b>Chrome, Edge or Firefox on a computer</b> (or Chrome on Android). iPhone and iPad can't do this.</li>
-    <li>Plug the light into your computer with a <b>USB-C data cable</b>, using the port on the back of the light. Some cables only charge; if nothing shows up, try another.</li>
-  </ol>
+      <h2>Specification</h2>
+      <ul class="spec">
+        <li><span>Controller</span>ESP32-S3 DevKitC-1 (8 MB)</li>
+        <li><span>Light</span>24-LED WS2812B ring under a clear dome</li>
+        <li><span>Sound</span>MAX98357A amp, 40 mm 3 W speaker</li>
+        <li><span>Power</span>USB-C, 5 V (also used for flashing)</li>
+        <li><span>Enclosure</span>3D printed PETG, no glue, no supports</li>
+        <li><span>Mounting</span>Twist-lock stand: table, wall or ceiling</li>
+        <li><span>Firmware</span>Open source, MIT licence</li>
+      </ul>
 
-  <h2>2 · Install</h2>
-  <p>Pick your board. The Celly Light build uses the <b>8 MB</b> ESP32-S3 DevKitC-1 (N8R2).</p>
-  <div class="boards">
-    <div class="card">
-      <h3>ESP32-S3 · 8 MB flash</h3>
-      <p>DevKitC-1 N8R2 and similar. The most room for custom horns.</p>
-      <esp-web-install-button manifest="manifest-8mb.json">
-        <button slot="activate" class="btn">Install Celly Light (8 MB)</button>
-        <span slot="unsupported" class="warn">This browser can't talk to USB devices. Use Chrome, Edge or Firefox on a computer.</span>
-        <span slot="not-allowed" class="warn">This page must be opened over https.</span>
-      </esp-web-install-button>
-    </div>
-    <div class="card">
-      <h3>ESP32-S3 · 4 MB flash</h3>
-      <p>Smaller boards like the S3 Super Mini. Room for 2–3 custom horns.</p>
-      <esp-web-install-button manifest="manifest-4mb.json">
-        <button slot="activate" class="btn">Install Celly Light (4 MB)</button>
-        <span slot="unsupported" class="warn">This browser can't talk to USB devices. Use Chrome, Edge or Firefox on a computer.</span>
-        <span slot="not-allowed" class="warn">This page must be opened over https.</span>
-      </esp-web-install-button>
+      <h2>Print files &amp; assembly guide</h2>
+      <p class="dim">The printable parts and the illustrated assembly guide will be on MakerWorld. Link coming soon.</p>
     </div>
   </div>
-  <ol style="margin-top:16px">
-    <li>Click <b>Install</b> and choose the port that appears (often <code>USB JTAG/serial debug unit</code>).</li>
-    <li>For a brand-new light, say yes to <b>Erase device</b>. For an update, leave it off to keep your teams, WiFi and horns.</li>
-    <li>When it finishes, it asks for your <b>WiFi</b>. Pick your network and type the password.</li>
-    <li>Click <b>Visit device</b>, or open <a href="http://cellylight.local">cellylight.local</a> on any phone or computer on the same WiFi.</li>
-  </ol>
-
-  <h2>Trouble?</h2>
-  <div class="note">
-    <b>No port shows up, or it won't connect:</b> unplug the light, <b>hold its button</b>, plug it back in, then let go. That forces the board into install mode. Try again.<br><br>
-    <b>WiFi step skipped:</b> the light opens its own network, <code>Celly-Light-Setup</code>. Join it from your phone and pick your home WiFi there.<br><br>
-    <b>Already set up and just updating?</b> You can also update over WiFi: open the control page, <b>Device</b> tab, <b>Firmware update</b>.
+  <div class="spacer"></div>
+  <div class="tblock">
+    <div class="tb-logo"><img src="img/qball-logo-white.png" alt="QBall Creative"></div>
+    <div class="tb-scale"><div><span class="k">Scale</span><span class="v">NTS</span></div><div><span class="k">Units</span><span class="v">mm</span></div></div>
+    <div class="tb-main">
+      <div class="tb-title">Celly Light — Home</div>
+      <div class="tb-row"><div style="flex:1"><span class="k">QBall Creative</span>Firmware v0.1.9</div><div><span class="k">Sheet</span><span class="v">CLW-01 (1/3)</span></div></div>
+    </div>
   </div>
-
-  <footer>
-    Celly Light by QBall Creative · firmware MIT licence · uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.<br>
-    Not affiliated with or endorsed by the NHL.
-  </footer>
-</main>
+  <p class="fine">Not affiliated with or endorsed by the NHL.</p>
+</div></div>
 </body>
 </html>

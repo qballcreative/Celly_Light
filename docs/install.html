@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celly Light: Install the firmware</title>
+<meta name="description" content="Install Celly Light firmware on your ESP32-S3 straight from the browser. No software to install.">
+<link rel="icon" href="qball-logo.png">
+<link rel="stylesheet" href="blueprint.css">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+
+</head>
+<body>
+<div class="sheet"><div class="sheet-in">
+  <nav><a class="brand" href="index.html">CELLY <span>LIGHT</span></a><a href="index.html">Home</a><a href="install.html" class="on">Install</a><a href="parts.html">Parts</a><a href="https://github.com/qballcreative/Celly_Light">GitHub</a></nav>
+  <h1>Install the firmware</h1>
+  <p class="sub">Install or update Celly Light right from this page. Nothing to download.</p>
+
+  <p class="callout">Still gathering parts? See the <a href="parts.html"><b>parts list</b></a> (contains affiliate links).</p>
+
+  <h2>1 · Connect</h2>
+  <ol class="balloons">
+    <li>Use <b>Chrome or Edge on a computer</b>. Safari, Firefox, iPhone and iPad can't talk to USB devices.</li>
+    <li>Plug the light into your computer with a <b>USB-C data cable</b>, using the port on the back of the light. Some cables only charge; if nothing shows up, try another.</li>
+  </ol>
+
+  <h2>2 · Install</h2>
+  <p>Pick your board. The Celly Light build uses the <b>8 MB</b> ESP32-S3 DevKitC-1 (N8R2).</p>
+  <div class="cards">
+    <div class="card">
+      <h3>ESP32-S3 · 8 MB flash</h3>
+      <p>DevKitC-1 N8R2 and similar. The most room for custom horns.</p>
+      <esp-web-install-button manifest="manifest-8mb.json">
+        <button slot="activate" class="btn solid">Install (8 MB)</button>
+        <span slot="unsupported" class="warn">This browser can't talk to USB devices. Use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="warn">This page must be opened over https.</span>
+      </esp-web-install-button>
+    </div>
+    <div class="card">
+      <h3>ESP32-S3 · 4 MB flash</h3>
+      <p>Smaller boards like the S3 Super Mini. Room for 2–3 custom horns.</p>
+      <esp-web-install-button manifest="manifest-4mb.json">
+        <button slot="activate" class="btn">Install (4 MB)</button>
+        <span slot="unsupported" class="warn">This browser can't talk to USB devices. Use Chrome or Edge on a computer.</span>
+        <span slot="not-allowed" class="warn">This page must be opened over https.</span>
+      </esp-web-install-button>
+    </div>
+  </div>
+
+  <h2>3 · Set up</h2>
+  <ol class="balloons">
+    <li>Click <b>Install</b> and choose the port that appears (often <code>USB JTAG/serial debug unit</code>).</li>
+    <li>For a brand-new light, say yes to <b>Erase device</b>. For an update, leave it off to keep your teams, WiFi and horns.</li>
+    <li>When it finishes, it asks for your <b>WiFi</b>. Pick your network and type the password.</li>
+    <li>Click <b>Visit device</b>, or open <a href="http://cellylight.local">cellylight.local</a> on any phone or computer on the same WiFi.</li>
+  </ol>
+
+  <h2>Trouble?</h2>
+  <div class="callout">
+    <b>No port shows up, or it won't connect:</b> unplug the light, <b>hold its button</b>, plug it back in, then let go. That forces the board into install mode. Try again.<br><br>
+    <b>WiFi step skipped:</b> the light opens its own network, <code>Celly-Light-Setup</code>. Join it from your phone and pick your home WiFi there.<br><br>
+    <b>Already set up and just updating?</b> You can also update over WiFi: open the control page, <b>Device</b> tab, <b>Firmware update</b>.
+  </div>
+  <div class="spacer"></div>
+  <div class="tblock">
+    <div class="tb-logo"><img src="img/qball-logo-white.png" alt="QBall Creative"></div>
+    <div class="tb-scale"><div><span class="k">Scale</span><span class="v">NTS</span></div><div><span class="k">Units</span><span class="v">mm</span></div></div>
+    <div class="tb-main">
+      <div class="tb-title">Celly Light — Install firmware</div>
+      <div class="tb-row"><div style="flex:1"><span class="k">QBall Creative</span>Firmware v0.1.9</div><div><span class="k">Sheet</span><span class="v">CLW-02 (2/3)</span></div></div>
+    </div>
+  </div>
+  <p class="fine">Firmware MIT licence · installer uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. Not affiliated with or endorsed by the NHL.</p>
+</div></div>
+</body>
+</html>

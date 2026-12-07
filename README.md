@@ -123,7 +123,7 @@ The 3D-printed enclosure (print files, plates and the illustrated assembly guide
 
 ## Web flasher (install from the browser)
 
-**Install:** https://celly.qballcreative.com · **Parts list:** https://celly.qballcreative.com/parts.html
+**Home:** https://celly.qballcreative.com · **Install:** https://celly.qballcreative.com/install.html · **Parts list:** https://celly.qballcreative.com/parts.html
 
 The `docs/` folder is a one-page installer built on ESP Web Tools. Hosted on GitHub Pages, it lets anyone install Celly Light from Chrome or Edge on a computer with no software, then set up WiFi on the same page (Improv Wi-Fi).
 
