@@ -30,18 +30,41 @@ def pio():
     sys.exit("Can't find PlatformIO. Run this from the PlatformIO terminal in VS Code.")
 
 def esptool_cmd():
-    pk = Path.home() / ".platformio" / "packages"
-    for p in (pk / "tool-esptoolpy" / "esptool.py", pk / "tool-esptoolpy" / "esptool" / "__main__.py"):
-        if p.exists():
-            return [sys.executable, str(p)]
-    try:
-        import esptool  # noqa: F401
-        return [sys.executable, "-m", "esptool"]
-    except ImportError:
-        sys.exit("Can't find esptool. Build once in PlatformIO (it downloads esptool), then run this again.")
+    home = Path.home() / ".platformio"
+    pk = home / "packages"
+    # Older PlatformIO: tool-esptoolpy. Newer (esptool 5): tool-esptool.
+    for d in sorted(pk.glob("tool-esptool*")):
+        for p in (d / "esptool.py", d / "esptool" / "__main__.py"):
+            if p.exists():
+                return [sys.executable, str(p)] if p.name == "esptool.py" else [sys.executable, "-m", "esptool"], d
+        for name in ("esptool", "esptool.exe"):
+            if (d / name).is_file() and os.access(d / name, os.X_OK):
+                return [str(d / name)], None
+    # esptool installed as a Python module (PlatformIO's own Python first)
+    for py in (home / "penv" / "bin" / "python", home / "penv" / "Scripts" / "python.exe", Path(sys.executable)):
+        if py.exists() and subprocess.run([str(py), "-c", "import esptool"], capture_output=True).returncode == 0:
+            return [str(py), "-m", "esptool"], None
+    if shutil.which("esptool"):
+        return ["esptool"], None
+    sys.exit("Can't find esptool. Build once in PlatformIO (it downloads esptool), then run this again.")
+
+def merge(out, size, b):
+    cmd, path = esptool_cmd()
+    env = dict(os.environ)
+    if path is not None:
+        env["PYTHONPATH"] = str(path) + os.pathsep + env.get("PYTHONPATH", "")
+    parts = ["0x0", str(b / "bootloader.bin"), "0x8000", str(b / "partitions.bin"),
+             "0xe000", str(boot_app0()), "0x10000", str(b / "firmware.bin")]
+    # esptool 5 uses hyphens; older versions use underscores. Try the new form, then the old.
+    new = cmd + ["--chip", "esp32s3", "merge-bin", "-o", str(out), "--flash-mode", "dio",
+                 "--flash-freq", "80m", "--flash-size", size] + parts
+    old = cmd + ["--chip", "esp32s3", "merge_bin", "-o", str(out), "--flash_mode", "dio",
+                 "--flash_freq", "80m", "--flash_size", size] + parts
+    if subprocess.run(new, env=env).returncode != 0:
+        subprocess.run(old, env=env, check=True)
 
 def boot_app0():
-    for p in (Path.home() / ".platformio" / "packages").glob("framework-arduinoespressif32*/tools/partitions/boot_app0.bin"):
+    for p in sorted((Path.home() / ".platformio" / "packages").glob("framework-arduinoespressif32*/**/boot_app0.bin")):
         return p
     sys.exit("Can't find boot_app0.bin (Arduino framework). Build once in PlatformIO first.")
 
@@ -54,10 +77,7 @@ def main():
         subprocess.run([pio_cmd, "run", "-e", env], cwd=ROOT, check=True)
         b = ROOT / ".pio" / "build" / env
         out = OUT / f"celly-light-{key}.bin"
-        subprocess.run(esptool_cmd() + ["--chip", "esp32s3", "merge_bin", "-o", str(out),
-                        "--flash_mode", "dio", "--flash_freq", "80m", "--flash_size", size,
-                        "0x0", str(b / "bootloader.bin"), "0x8000", str(b / "partitions.bin"),
-                        "0xe000", str(boot_app0()), "0x10000", str(b / "firmware.bin")], check=True)
+        merge(out, size, b)
         manifest = {
             "name": "Celly Light",
             "version": ver,
