@@ -108,6 +108,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 
 ## Credits
 
+- Inspired by [NHLGoalLight](https://github.com/RevelRob/NHLGoalLight) by RevelRob: thanks, Rob, for the idea and the encouragement.
 - Firmware: original code by QBall Creative, written from the Celly Light spec.
 - Default goal horn: recorded live and edited (looped, reverb) by Darrell Portz / QBall Creative.
 - Enclosure: original design by QBall Creative. Print files and assembly guide on MakerWorld (link coming soon).
