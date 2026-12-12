@@ -5,10 +5,33 @@
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <type_traits>
 
 String leagueError;
 
 namespace {
+  // The WiFi client's readBytes() doesn't wait: it returns 0 the moment its TLS buffer is empty,
+  // even mid-reply, and the JSON parser then reports IncompleteInput. This wrapper waits for more
+  // data (up to a timeout) while the connection is still open.
+  template <class C> class WaitingStream : public Stream {
+    C& c_;
+    uint32_t wait_;
+    bool waitData() {
+      uint32_t t0 = millis();
+      while (!c_.available()) {
+        if (!c_.connected() || millis() - t0 > wait_) return false;
+        delay(2);
+      }
+      return true;
+    }
+  public:
+    WaitingStream(C& c, uint32_t waitMs) : c_(c), wait_(waitMs) {}
+    int available() override { return c_.available(); }
+    int read() override { return waitData() ? c_.read() : -1; }
+    int peek() override { return waitData() ? c_.peek() : -1; }
+    size_t write(uint8_t) override { return 0; }
+  };
+
   const char* API = "https://api-web.nhle.com/v1";
 
   time_t parseUtc(const char* s) {                       // "2026-12-04T01:00:00Z"
@@ -64,10 +87,9 @@ namespace {
       http.end();
       return false;
     }
-    // The NHL sends big replies in bursts. Give the stream a generous read timeout (set on Stream itself,
-    // in milliseconds), or the parser sees a pause as the end of the data ("IncompleteInput").
-    Stream& body = http.getStream();
-    static_cast<Stream&>(body).setTimeout(10000);
+    auto& raw = http.getStream();
+    WaitingStream<std::remove_reference_t<decltype(raw)>> body(raw, 10000);
+    body.setTimeout(10000);
     DeserializationError err = deserializeJson(doc, body, DeserializationOption::Filter(filter));
     http.end();
     if (err) { Serial.printf("[NHL] JSON error: %s\n", err.c_str()); leagueError = String("Couldn't read NHL data (") + err.c_str() + ")"; }

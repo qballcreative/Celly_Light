@@ -38,4 +38,5 @@ jobs:
           git add docs/firmware docs/manifest-*.json
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Firmware build $(grep -o '"[0-9.]*"' src/Config.h | head -1 | tr -d '"') [skip ci]"
+          git pull --rebase origin main
           git push
