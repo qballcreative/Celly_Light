@@ -34,7 +34,7 @@ namespace {
   }
 
   // GET a URL and parse it with a filter so only the fields we need use memory.
-  bool getJson(const String& url, JsonDocument& doc, JsonDocument& filter) {
+  bool getJsonOnce(const String& url, JsonDocument& doc, JsonDocument& filter) {
     WiFiClientSecure client;
     client.setInsecure();                                // no certificate store on the device
     HTTPClient http;
@@ -64,11 +64,24 @@ namespace {
       http.end();
       return false;
     }
-    DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
+    // The NHL sends big replies in bursts. Give the stream a generous read timeout (set on Stream itself,
+    // in milliseconds), or the parser sees a pause as the end of the data ("IncompleteInput").
+    Stream& body = http.getStream();
+    static_cast<Stream&>(body).setTimeout(10000);
+    DeserializationError err = deserializeJson(doc, body, DeserializationOption::Filter(filter));
     http.end();
     if (err) { Serial.printf("[NHL] JSON error: %s\n", err.c_str()); leagueError = String("Couldn't read NHL data (") + err.c_str() + ")"; }
     else leagueError = "";
     return !err;
+  }
+
+  bool getJson(const String& url, JsonDocument& doc, JsonDocument& filter) {
+    for (int attempt = 0; attempt < 2; attempt++) {
+      doc.clear();
+      if (getJsonOnce(url, doc, filter)) return true;
+      delay(300);
+    }
+    return false;
   }
 
   void readTeams(JsonVariantConst g, GameInfo& out) {

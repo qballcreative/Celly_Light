@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define CELLY_VERSION "0.1.14"
+#define CELLY_VERSION "0.1.15"
 
 // ---- Pins (ESP32-S3; avoids strapping, USB and flash/PSRAM pins) ----
 constexpr uint8_t PIN_LED_DATA   = 4;
