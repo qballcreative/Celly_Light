@@ -37,3 +37,4 @@ public:
 };
 
 League& activeLeague();   // NHL for now
+extern String leagueError;  // last score-data failure ("" when the last request worked), shown on the control page

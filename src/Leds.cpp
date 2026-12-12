@@ -157,15 +157,17 @@ void Leds::frameGoal(uint32_t t) {
     return;
   }
 
-  // ~1 revolution per second. One beam with a soft tail and the rest of the ring dark,
-  // like a rotating reflector, so the sweep reads clearly through a diffused dome.
+  // ~1 revolution per second. The whole ring stays lit; one brighter beam sweeps around it,
+  // so the light stays full and the rotation still shows through a diffused dome.
+  const uint8_t base = 120;                    // the rest of the ring (of 255)
+  for (int i = 0; i < n; i++) setPixel(i, a, base);
   float pos = fmodf(t * n * 1.0f / 1000.0f, (float)n);
-  int band = max(2, n / 6);                    // 24 LEDs: 4 bright + 4 tail, 16 dark
+  int band = max(2, n / 6);                    // 24 LEDs: 4 brightest + 4 fading back to the base
   for (int k = 0; k < band * 2; k++) {
     int idx = (int)pos - k;
     float fade = 1.0f - (float)k / (band * 2);
     uint32_t c = (k < band || a == b) ? a : b;
-    setPixel(idx, c, (uint8_t)(255 * fade * fade));
+    setPixel(idx, c, (uint8_t)(base + (255 - base) * fade * fade));
   }
 }
 

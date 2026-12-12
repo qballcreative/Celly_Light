@@ -70,6 +70,7 @@ namespace {
       jg["start"] = (uint32_t)g.startUtc;
     }
 
+    d["leagueError"] = leagueError;
     JsonObject s = d["settings"].to<JsonObject>();
     s["goalMode"] = (uint8_t)settings.goalColorMode;
     s["goalColor"] = hex(settings.goalCustomColor);
@@ -145,7 +146,7 @@ namespace {
       o["period"] = g.period;
       o["start"] = (uint32_t)g.startUtc;
     }
-    if (todaysCount < 0) { server.send(503, "text/plain", "Couldn't load today's games."); return; }
+    if (todaysCount < 0) { server.send(503, "text/plain", leagueError.length() ? "Couldn't load today's games: " + leagueError : String("Couldn't load today's games.")); return; }
     sendJson(d);
   }
 

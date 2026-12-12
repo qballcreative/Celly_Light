@@ -121,7 +121,7 @@ function render(s){S=s;
  $('devName').textContent='🚨 '+s.name;
  const p=$('statusPill');p.textContent=s.settings.alwaysOn?'ALWAYS ON':(s.on?'ON':'OFF');p.classList.toggle('on',s.on);
  const g=s.game,f=s.on?(s.cheer||s.follow):s.follow;
- if(!g.valid){$('gameTitle').textContent=team(f).name;$('gameScore').textContent='No game found';$('gameInfo').textContent='';}
+ if(!g.valid){$('gameTitle').textContent=team(f).name;$('gameScore').textContent='No game found';$('gameInfo').textContent=S.leagueError||'';}
  else{const home=g.home===f,opp=home?g.away:g.home;
   $('gameTitle').textContent=f+(home?' vs ':' @ ')+opp;
   const live=g.state==='live'||g.state==='intermission'||g.state==='final';
@@ -181,7 +181,7 @@ function pickSide(g){const fav=c=>S.favorites.includes(c)?' ★':'';
 let TODAY=[];
 async function loadToday(){const fe=$('favToday'),oe=$('otherToday');
  const d=new Date(),ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
- try{TODAY=await api('/api/games?date='+ymd);}catch(e){fe.textContent=oe.textContent='Couldn\'t load today\'s games.';return;}
+ try{TODAY=await api('/api/games?date='+ymd);}catch(e){fe.textContent=oe.textContent=e.message||'Couldn\'t load today\'s games.';return;}
  const isFav=c=>S&&S.favorites.includes(c),fav=c=>isFav(c)?'★':'';
  const rank=g=>(S&&(g.home===S.follow||g.away===S.follow))?0:1;            // primary team's game first
  const games=[...TODAY].sort((a,b)=>rank(a)-rank(b)||a.start-b.start);

@@ -6,6 +6,8 @@
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
+String leagueError;
+
 namespace {
   const char* API = "https://api-web.nhle.com/v1";
 
@@ -42,7 +44,7 @@ namespace {
     String target = url;
     int code = 0;
     for (int hop = 0; hop < 3; hop++) {
-      if (!http.begin(client, target)) return false;
+      if (!http.begin(client, target)) { leagueError = "Can't open " + target; return false; }
       http.setUserAgent("CellyLight/" CELLY_VERSION);
       const char* keep[] = {"Location"};
       http.collectHeaders(keep, 1);
@@ -56,12 +58,16 @@ namespace {
     }
     if (code != 200) {
       Serial.printf("[NHL] HTTP %d for %s\n", code, target.c_str());
+      if (code < 0) leagueError = String("Connection failed (") + HTTPClient::errorToString(code) + ")";
+      else leagueError = String("NHL server answered ") + code;
+      leagueError += " for " + target;
       http.end();
       return false;
     }
     DeserializationError err = deserializeJson(doc, http.getStream(), DeserializationOption::Filter(filter));
     http.end();
-    if (err) Serial.printf("[NHL] JSON error: %s\n", err.c_str());
+    if (err) { Serial.printf("[NHL] JSON error: %s\n", err.c_str()); leagueError = String("Couldn't read NHL data (") + err.c_str() + ")"; }
+    else leagueError = "";
     return !err;
   }
 
