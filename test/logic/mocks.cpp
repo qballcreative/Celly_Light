@@ -26,3 +26,4 @@ struct FakeLeague : League { const char* name() const override {return "FAKE";}
   int gamesOn(const char*, GameInfo* out, int max) override { int n = g_dayCount < max ? g_dayCount : max;
     for (int i = 0; i < n; i++) out[i] = g_day[i]; return n; } };
 static FakeLeague fake; League& activeLeague(){ return fake; }
+String leagueError;
