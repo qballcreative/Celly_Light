@@ -78,6 +78,9 @@ def main():
         b = ROOT / ".pio" / "build" / env
         out = OUT / f"celly-light-{key}.bin"
         merge(out, size, b)
+        # app-only image for the control page's "Upload firmware" (over WiFi)
+        ota = OUT / f"celly-light-{key}-update.bin"
+        shutil.copyfile(b / "firmware.bin", ota)
         manifest = {
             "name": "Celly Light",
             "version": ver,
@@ -88,6 +91,7 @@ def main():
         manifest.pop("home_assistant_domain")
         (DOCS / f"manifest-{key}.json").write_text(json.dumps(manifest, indent=2) + "\n")
         print(f"   wrote {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB) and docs/manifest-{key}.json")
+        print(f"   wrote {ota.relative_to(ROOT)}: use this one for Upload firmware on the control page")
     print(f"\nDone. Commit and push the docs/ folder; the flasher will offer version {ver}.")
 
 if __name__ == "__main__":
