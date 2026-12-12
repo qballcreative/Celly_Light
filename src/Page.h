@@ -67,7 +67,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
  <div class="card"><h2>Goal light</h2>
   <label>Colour</label><select id="goalMode" data-k="goalMode" data-num><option value="0">Classic goal red</option><option value="1">Team primary</option><option value="2">Team secondary</option><option value="3">Team colours (rotating)</option><option value="4">Custom</option></select>
   <div id="goalColorRow"><label>Custom colour</label><input type="color" data-k="goalColor"></div>
-  <label>Brightness <span class="val" id="v-brightness"></span></label><input type="range" min="5" max="200" data-k="brightness" data-num>
+  <label>Brightness <span class="val" id="v-brightness"></span></label><input type="range" min="5" max="255" data-k="brightness" data-num>
   <label class="check"><input type="checkbox" data-k="reverse">Reverse rotation (ceiling / upside-down mount)</label></div>
  <div class="card"><h2>Idle glow</h2><p class="muted">A soft glow while Celly Light is on and waiting for goals.</p>
   <label class="check"><input type="checkbox" data-k="idleGlow">Idle glow on</label>

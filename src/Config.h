@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define CELLY_VERSION "0.1.11"
+#define CELLY_VERSION "0.1.12"
 
 // ---- Pins (ESP32-S3; avoids strapping, USB and flash/PSRAM pins) ----
 constexpr uint8_t PIN_LED_DATA   = 4;
@@ -16,7 +16,7 @@ constexpr uint8_t PIN_BUTTON     = 0;    // to GND, internal pull-up. GPIO 0 = B
 // ---- Limits ----
 constexpr uint8_t  MAX_FAVORITES       = 6;     // primary team + 5 more
 constexpr uint8_t  MAX_PIXELS          = 60;
-constexpr uint8_t  BRIGHTNESS_CAP      = 200;   // keeps a 24-LED ring well inside a 5V 2A supply
+constexpr uint8_t  BRIGHTNESS_CAP      = 255;   // full brightness: 24 LEDs + ESP32 + amp stay under a 5V 3A supply
 constexpr uint16_t MAX_BROADCAST_DELAY = 120;   // seconds
 constexpr uint8_t  MAX_CELEBRATION_SEC = 30;
 constexpr uint8_t  MAX_HORN_SEC        = 20;    // standard quality (11,025 Hz), small-flash boards

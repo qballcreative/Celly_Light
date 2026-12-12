@@ -25,7 +25,7 @@ void settingsDefaults(Settings& s) {
 
   s.goalColorMode = ColorMode::GoalRed;
   s.goalCustomColor = 0xFF0000;
-  s.brightness = 160;
+  s.brightness = 230;
   s.idleGlow = true;
   s.idleBrightness = 15;
   s.idleColorMode = ColorMode::TeamPrimary;

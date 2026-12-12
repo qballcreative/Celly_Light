@@ -54,8 +54,11 @@ namespace {
     switch (d[0]) {
       case improv::CMD_WIFI_SETTINGS: handleWifi(d, len); break;
       case improv::CMD_GET_STATE: {
-        sendState(connected() ? improv::STATE_PROVISIONED : improv::STATE_AUTHORIZED);
-        if (connected()) { String u = url(); const char* s[] = {u.c_str()}; sendResult(improv::CMD_GET_STATE, s, 1); }
+        // Already set up (WiFi saved) counts as provisioned even while it is still joining after a
+        // restart, so the installer offers "Visit device" instead of asking for the WiFi again.
+        bool setUp = connected() || settings.wifiSsid[0];
+        sendState(setUp ? improv::STATE_PROVISIONED : improv::STATE_AUTHORIZED);
+        if (setUp) { String u = url(); const char* s[] = {u.c_str()}; sendResult(improv::CMD_GET_STATE, s, 1); }
         break;
       }
       case improv::CMD_GET_INFO: {
