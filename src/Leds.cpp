@@ -157,9 +157,10 @@ void Leds::frameGoal(uint32_t t) {
     return;
   }
 
-  // ~1.5 revolutions per second
-  float pos = fmodf(t * n * 1.5f / 1000.0f, (float)n);
-  int band = max(2, n / 4);
+  // ~1 revolution per second. Narrow beams with dark gaps between them, so the
+  // rotation still reads through a diffused dome (24 LEDs: 3 lit + 3 tail per beam).
+  float pos = fmodf(t * n * 1.0f / 1000.0f, (float)n);
+  int band = max(2, n / 8);
   for (int k = 0; k < band * 2; k++) {
     int idx = (int)pos - k;
     float fade = 1.0f - (float)k / (band * 2);
