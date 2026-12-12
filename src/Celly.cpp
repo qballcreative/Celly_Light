@@ -145,7 +145,7 @@ namespace {
   uint32_t pollInterval() {
     time_t now = time(nullptr);
     bool on = Celly::isOn();
-    if (!current.valid) return 10 * 60000UL;
+    if (!current.valid) return leagueError.length() ? 30000UL : 10 * 60000UL;   // a failed lookup retries soon
     if (current.live()) {
       if (!on) return 60000;
       return current.state == GameState::Intermission ? 30000 : 6000;
