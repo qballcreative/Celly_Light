@@ -157,21 +157,14 @@ void Leds::frameGoal(uint32_t t) {
     return;
   }
 
-  // ~1 revolution per second. Narrow beams with dark gaps between them, so the
-  // rotation still reads through a diffused dome (24 LEDs: 3 lit + 3 tail per beam).
+  // ~1 revolution per second. One beam with a soft tail and the rest of the ring dark,
+  // like a rotating reflector, so the sweep reads clearly through a diffused dome.
   float pos = fmodf(t * n * 1.0f / 1000.0f, (float)n);
-  int band = max(2, n / 8);
+  int band = max(2, n / 6);                    // 24 LEDs: 4 bright + 4 tail, 16 dark
   for (int k = 0; k < band * 2; k++) {
     int idx = (int)pos - k;
     float fade = 1.0f - (float)k / (band * 2);
     uint32_t c = (k < band || a == b) ? a : b;
-    setPixel(idx, c, (uint8_t)(255 * fade * fade));
-  }
-  // Mirror band on the opposite side (two-sided beacon)
-  for (int k = 0; k < band * 2; k++) {
-    int idx = (int)pos + n / 2 - k;
-    float fade = 1.0f - (float)k / (band * 2);
-    uint32_t c = (a == b) ? a : b;
     setPixel(idx, c, (uint8_t)(255 * fade * fade));
   }
 }

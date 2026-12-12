@@ -1,5 +1,6 @@
 // Celly Light - QBall Creative - MIT licence
 // NHL score data from the public (unofficial) NHL web API, read directly by the device.
+#include "Config.h"
 #include "League.h"
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -36,12 +37,25 @@ namespace {
     client.setInsecure();                                // no certificate store on the device
     HTTPClient http;
     http.useHTTP10(true);                                // no chunked encoding: lets us stream-parse
-    http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS); // ".../week/now" redirects to a dated URL
+    http.setFollowRedirects(HTTPC_DISABLE_FOLLOW_REDIRECTS); // handled below: the API can send a relative Location
     http.setTimeout(8000);
-    if (!http.begin(client, url)) return false;
-    int code = http.GET();
+    String target = url;
+    int code = 0;
+    for (int hop = 0; hop < 3; hop++) {
+      if (!http.begin(client, target)) return false;
+      http.setUserAgent("CellyLight/" CELLY_VERSION);
+      const char* keep[] = {"Location"};
+      http.collectHeaders(keep, 1);
+      code = http.GET();
+      if (code < 300 || code >= 400) break;
+      String loc = http.header("Location");
+      http.end();
+      if (loc.length() == 0) break;
+      if (loc.startsWith("/")) loc = "https://api-web.nhle.com" + loc;
+      target = loc;
+    }
     if (code != 200) {
-      Serial.printf("[NHL] HTTP %d for %s\n", code, url.c_str());
+      Serial.printf("[NHL] HTTP %d for %s\n", code, target.c_str());
       http.end();
       return false;
     }
@@ -78,7 +92,16 @@ public:
 
     // This week's schedule; if nothing is left this week, next week's
     JsonDocument doc;
-    if (!getJson(String(API) + "/club-schedule/" + team + "/week/now", doc, filter)) return false;
+    // Ask for this week by date when the clock is set (NHL days run on Eastern time); "now" redirects.
+    String week = "now";
+    time_t t = time(nullptr);
+    if (t > 1700000000) {
+      char d[11];
+      t -= 5 * 3600;
+      strftime(d, sizeof(d), "%Y-%m-%d", gmtime(&t));
+      week = d;
+    }
+    if (!getJson(String(API) + "/club-schedule/" + team + "/week/" + week, doc, filter)) return false;
     for (int pass = 0; pass < 2; pass++) {
       for (JsonVariantConst game : doc["games"].as<JsonArrayConst>()) {
         GameState st = parseState(game["gameState"]);
