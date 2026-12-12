@@ -1,0 +1,41 @@
+name: Build firmware
+
+# Builds the firmware in the cloud and commits the installer files to docs/,
+# so the website installer and the over-WiFi update file stay current without a computer.
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "platformio.ini", "partitions_*.csv", "tools/build_web_flasher.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-firmware
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install platformio esptool
+      - name: Build installer and update files
+        run: python tools/build_web_flasher.py
+      - name: Commit files to docs/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/firmware docs/manifest-*.json
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Firmware build $(grep -o '"[0-9.]*"' src/Config.h | head -1 | tr -d '"') [skip ci]"
+          git push
