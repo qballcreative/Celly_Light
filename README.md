@@ -3,7 +3,7 @@
 **A WiFi goal light that celebrates your team's goals in the game you're watching.**
 By QBall Creative · MIT licence
 
-Celly Light stays dark and silent until you switch it on for a game. Before puck drop your phone asks "Watching?". Tap **Turn On**, and every goal by your team sets off the horn and a rotating beacon, timed to match your TV. It switches itself off after the game.
+Celly Light stays dark and silent until you switch it on for a game. Before puck drop your phone asks "Watching?". Tap **Turn On**, and every goal by your team sets off the horn and a flashing dome in your team's colours, timed to match your TV. It switches itself off after the game.
 
 ## Features
 
@@ -13,25 +13,29 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 - Your team's real horn: upload any audio clip from your phone; it's trimmed and converted for you
 - Today's games: pick any NHL game, favourite or not, and choose who you're cheering for. Lights use that team's colours; its horn plays if you've uploaded one, otherwise the built-in horn
 - A primary team (gets the pre-game prompt; the light returns to it after every game) plus up to 5 more favourites, each with its own horn (22 kHz, up to 12 s on 8 MB boards). Turn on pre-game prompts per favourite with the 🔔
-- Goal light colour: classic red, team colours, or any custom colour; adjustable brightness
+- Goal light: the whole ring flashes, alternating your team's two colours (or classic red, or any custom colour). Adjustable brightness and flash speed (1–10 flashes a second)
 - Idle glow while waiting for goals (on by default, adjustable)
 - Optional win celebration in team colours (only when switched on)
-- Reversible rotation for wall or ceiling mounting
-- Phone control page at `cellylight.local`; firmware updates over WiFi
+- Phone control page at `cellylight.local`
+- One-tap firmware updates over WiFi (**Device → Check for update**); the Now tab shows when a new version is out
 
 ## Parts
 
+Full list with links, quantities and the per-light cost: **https://celly.qballcreative.com/parts.html**
+
 | Qty | Part |
 |---|---|
-| 1 | ESP32-S3 board, 8 MB flash (e.g. ESP32-S3-DevKitC-1 N8R2). 4 MB boards work with less horn storage. |
-| 1 | WS2812B LED ring, 24 LEDs, 5 V (72 mm) |
+| 1 | ESP32-S3-DevKitC-1, 8 MB flash or more (N8R2, N8R8, N16R8). 4 MB boards work with less horn storage. |
+| 1 | WS2812B LED ring, 24 LEDs, 5 V (72 mm OD / 54 mm ID) |
 | 1 | MAX98357A I2S amplifier breakout |
 | 1 | Speaker, 40 mm, 4 Ω 3 W |
-| 1 | USB-C panel-mount power breakout (VBUS/GND) |
-| 1 | Tactile push button, 6×6 mm |
+| 1 | USB-C breakout with 5.1 kΩ CC resistors and D+/D− (power and data, so you can flash through the case) |
+| 1 | Tactile push button, 6×6×5 mm |
 | 1 | 1000 µF 16 V electrolytic capacitor |
 | 1 | 390–470 Ω resistor |
-| 1 | 5 V 2 A (or more) USB power supply |
+| 1 | 5 V USB-C wall adapter, **2 A or more** (3 A recommended). A power-bar or computer USB port sags when the LEDs flash and the horn cuts out. |
+| | Enclosure hardware: 4 M3 heat-set inserts; M3 button-head screws (4 × 16 mm, 3 × 6 mm, 2 × 8 mm) and 6 washers |
+| | PETG: about 213 g black and 83 g **white** (translucent white or natural for the dome, not clear) |
 
 ## Wiring
 
@@ -49,16 +53,20 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 | Amp + / − | Speaker |
 | 1000 µF capacitor | Across 5V and GND at the LED ring (stripe = negative) |
 
-Leave the amp's GAIN and SD pins unconnected. Pins can be changed in `src/Config.h`.
+Leave the amp's SD pin unconnected. GAIN sets the volume: unconnected = 9 dB; to GND = 12 dB (louder); through 100 kΩ to GND = 15 dB (loudest). Pins can be changed in `src/Config.h`.
 
 Don't power the light through the ESP32's own USB port. Use its USB port only for the first flash, with the main power unplugged.
 
 ## Installing the firmware
 
+**Easiest: from your browser.** Open **https://celly.qballcreative.com/install.html** in Chrome or Edge on a computer, plug the light in with a USB-C data cable, and click **Install**. The same page then sets up WiFi. No software needed. (If it won't connect, hold the button while plugging in to force flashing mode.)
+
+**Updates:** on the control page, **Device → Check for update → Update**. It downloads and installs over WiFi. A downloaded `.bin` can also be uploaded there under **Install from a file instead** (use the app-only `celly-light-8mb-update.bin`, not the full installer image).
+
+**From source (developers):**
 1. Install [VS Code](https://code.visualstudio.com/) and the **PlatformIO** extension.
-2. Open this folder. Plug the ESP32 into your computer over USB.
-3. Click **Upload** (environment `esp32s3_8mb`, or `esp32s3_4mb` for 4 MB boards). The first flash must be over USB.
-4. Later updates: build, then upload `.pio/build/esp32s3_8mb/firmware.bin` from the control page (**Device → Firmware update**).
+2. Open this folder and plug the board into your computer over USB.
+3. Click **Upload** (environment `esp32s3_8mb`, or `esp32s3_4mb` for 4 MB boards).
 
 ## Testing without hardware
 
@@ -72,13 +80,15 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 
 ## First-time setup
 
-1. Power on. The ring pulses blue: Celly Light has opened a WiFi hotspot called **Celly-Light-Setup**.
-2. Join it on your phone. A setup page opens (if not, browse to `192.168.4.1`). Pick your home WiFi and enter the password.
-3. It restarts and joins your WiFi. On your home WiFi, open **http://cellylight.local** (or the IP shown in the serial monitor). Add it to your home screen.
-4. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
-5. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
-6. **Sound:** set the broadcast delay. Use **Now → Test → Goal** while watching a replay to match your TV.
-7. **Alerts:** install the **ntfy** app (iOS/Android), subscribe to the topic shown, and tap **Send test notification**.
+1. If you used the web installer, it has already asked for your WiFi; skip to step 4.
+2. Otherwise power on. The ring pulses blue: Celly Light has opened a WiFi hotspot called **Celly-Light-Setup**. Join it on your phone; a setup page opens (if not, browse to `192.168.4.1`). Pick your home WiFi and enter the password.
+3. It restarts and joins your WiFi.
+4. On your home WiFi, open **http://cellylight.local** (or the IP shown by the installer). Add it to your home screen.
+5. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
+6. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
+7. **Sound:** set the broadcast delay. Use **Now → Test → Goal** while watching a replay to match your TV.
+8. **Light:** set brightness, goal colours and flash speed.
+9. **Alerts:** install the free **ntfy** app (iOS/Android), tap **+**, enter the topic shown on the Alerts tab (server **ntfy.sh**), allow notifications, then tap **Send test notification**.
 
 ## Button
 
@@ -120,7 +130,7 @@ MIT. See `LICENSE`.
 
 ## Enclosure
 
-The 3D-printed enclosure (print files, plates and the illustrated assembly guide) is published on MakerWorld: _link coming soon_.
+The 3D-printed enclosure (print files, plates and the illustrated assembly guide) is published on MakerWorld: _link coming soon_. The assembly guide is also at https://celly.qballcreative.com/celly-light-assembly-guide.pdf.
 
 ## Web flasher (install from the browser)
 
@@ -130,8 +140,8 @@ The `docs/` folder is a one-page installer built on ESP Web Tools. Hosted on Git
 
 To publish a new version:
 1. Bump `CELLY_VERSION` in `src/Config.h`.
-2. In the PlatformIO terminal: `python tools/build_web_flasher.py` (builds both boards, writes `docs/firmware/*.bin` and the manifests).
-3. Commit and push. GitHub Pages serves `docs/`.
+2. Commit and push. A GitHub Actions workflow (`.github/workflows/build-firmware.yml`) builds both boards with `tools/build_web_flasher.py` and commits `docs/firmware/*.bin` and the manifests. Lights pick up the new version from the manifest (Device → Check for update).
+3. To build locally instead: `python tools/build_web_flasher.py` in the PlatformIO terminal.
 
 First-time GitHub Pages setup: repo **Settings → Pages → Build and deployment → Deploy from a branch → main, /docs → Save**.
 

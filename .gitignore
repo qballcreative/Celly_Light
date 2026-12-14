@@ -6,3 +6,4 @@ test/logic/celly_test
 test/improv/improv_test
 .DS_Store
 enclosure/
+tools/__pycache__/
