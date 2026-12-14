@@ -15,6 +15,7 @@
 #include "Celly.h"
 #include "Web.h"
 #include "Improv.h"
+#include "Updater.h"
 
 static Button button;
 
@@ -92,6 +93,7 @@ void loop() {
   if (Net::online()) {
     Web::loop();
     Celly::loop();
+    Updater::loop();
   }
   handleButton();
   handleSerial();

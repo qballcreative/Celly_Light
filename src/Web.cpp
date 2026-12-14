@@ -1,4 +1,5 @@
 // Celly Light - QBall Creative - MIT licence
+#include "Updater.h"
 #include "Web.h"
 #include "Config.h"
 #include "Settings.h"
@@ -71,6 +72,11 @@ namespace {
     }
 
     d["leagueError"] = leagueError;
+    JsonObject up = d["update"].to<JsonObject>();
+    up["latest"] = Updater::latest();
+    up["available"] = Updater::available();
+    up["busy"] = Updater::busy();
+    up["status"] = Updater::status();
     JsonObject s = d["settings"].to<JsonObject>();
     s["goalMode"] = (uint8_t)settings.goalColorMode;
     s["goalColor"] = hex(settings.goalCustomColor);
@@ -294,6 +300,8 @@ void Web::begin() {
   server.on("/api/horn-delete", HTTP_POST, handleHornDelete);
   server.on("/api/notify-test", HTTP_POST, []() { Celly::sendTestNotice(); sendState(); });
   server.on("/api/update", HTTP_POST, handleOtaDone, handleOtaUpload);
+  server.on("/api/update-check", HTTP_POST, []() { Updater::check(); sendState(); });
+  server.on("/api/update-install", HTTP_POST, []() { Updater::requestInstall(); sendState(); });
   server.on("/api/restart", HTTP_POST, []() { server.send(200, "text/plain", "Restarting…"); delay(500); ESP.restart(); });
   server.on("/api/wifi-reset", HTTP_POST, []() {
     server.send(200, "text/plain", "WiFi cleared. Join the Celly-Light-Setup hotspot.");

@@ -3,7 +3,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define CELLY_VERSION "0.1.23"
+#define CELLY_VERSION "0.1.24"
 
 // ---- Pins (ESP32-S3; avoids strapping, USB and flash/PSRAM pins) ----
 constexpr uint8_t PIN_LED_DATA   = 4;
@@ -27,3 +27,7 @@ constexpr uint32_t HQ_MIN_STORAGE_KB   = 3000;  // boards with at least this muc
 constexpr const char* SETUP_AP_NAME = "Celly-Light-Setup";
 constexpr const char* MDNS_HOST     = "cellylight";
 constexpr const char* NTFY_SERVER   = "https://ntfy.sh";
+constexpr const char* UPDATE_BASE_URL = "https://celly.qballcreative.com";   // manifest + update .bin, same as the web installer
+#ifndef CELLY_FLASH_KEY
+#define CELLY_FLASH_KEY "8mb"           // which firmware build to fetch: "8mb" or "4mb" (set in platformio.ini)
+#endif

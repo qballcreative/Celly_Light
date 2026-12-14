@@ -36,7 +36,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 <section id="t-now">
  <div class="card"><h2 id="gameTitle">Next game</h2><div class="big" id="gameScore">–</div><div class="muted" id="gameInfo" style="text-align:center"></div>
   <button class="act go" id="btnOn">🚨 Turn On for This Game</button><button class="act" id="btnOff">⏹ Turn Off</button>
-  <div id="msg" class="muted"></div></div>
+  <div id="msg" class="muted"></div><div id="updNote" class="muted" style="text-align:center;display:none;margin-top:6px;cursor:pointer;text-decoration:underline" onclick="tab('device')"></div></div>
  <div class="card"><h2>★ Your teams today</h2><div id="favToday" class="muted">Loading…</div></div>
  <div class="card"><h2>Other games today</h2><div id="otherToday" class="muted">Loading…</div>
   <p class="muted">Tap any game to turn Celly Light on for it and pick who you're cheering for.</p></div>
@@ -98,7 +98,10 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 <section id="t-device">
  <div class="card"><h2>Device</h2><label>Name</label><input type="text" data-k="name" maxlength="31">
   <p class="muted" id="devInfo"></p></div>
- <div class="card"><h2>Firmware update</h2><input type="file" id="otaFile" accept=".bin"><button class="act" onclick="ota()">⬆ Upload firmware</button><div id="otaMsg" class="muted"></div></div>
+ <div class="card"><h2>Firmware</h2><p class="muted" id="fwInfo"></p>
+  <div class="row"><button class="act" onclick="fwCheck()">🔄 Check for update</button><button class="act go" id="btnFwInstall" onclick="fwInstall()" style="display:none">⬇ Update now</button></div>
+  <div id="fwMsg" class="muted" style="margin-top:6px"></div>
+  <details style="margin-top:12px"><summary class="muted">Install from a file instead</summary><input type="file" id="otaFile" accept=".bin"><button class="act" onclick="ota()">⬆ Upload firmware</button><div id="otaMsg" class="muted"></div></details></div>
  <div class="card"><h2>Maintenance</h2><button class="act" onclick="confirmPost('Restart Celly Light?','/api/restart')">↻ Restart</button>
   <button class="act" onclick="confirmPost('Forget WiFi? Celly Light will open the setup hotspot.','/api/wifi-reset')">Forget WiFi</button>
   <p class="muted">Celly Light by QBall Creative · MIT licence</p></div>
@@ -114,6 +117,13 @@ tab('now');
 const team=c=>TEAMS.find(t=>t.code===c)||{code:c,name:c,primary:'#888'};
 async function api(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(await r.text());return r.json();}
 async function notifyTest(){const m=$('ntfyMsg');m.textContent='Sending…';try{const s=await api('/api/notify-test',{method:'POST'});render(s);m.textContent=s.message||'';}catch(e){m.textContent='Failed: '+e.message;}}
+async function fwCheck(){$('fwMsg').textContent='Checking…';try{render(await api('/api/update-check',{method:'POST'}));}catch(e){$('fwMsg').textContent='Failed: '+e.message;}}
+let fwWait=0;
+async function fwInstall(){const want=S.update.latest;if(!confirm('Download and install version '+want+'? Celly Light restarts when it\'s done. Keep it plugged in.'))return;
+ try{render(await api('/api/update-install',{method:'POST'}));}catch(e){}
+ editing=true;$('fwMsg').textContent='Installing '+want+'… about a minute. Keep it plugged in.';let n=0;clearInterval(fwWait);
+ fwWait=setInterval(async()=>{n++;try{const s=await api('/api/state');if(s.version===want){clearInterval(fwWait);fwWait=0;editing=false;render(s);$('fwMsg').textContent='Updated to '+want+'.';return;}if(!s.update.busy&&n>2){clearInterval(fwWait);fwWait=0;editing=false;render(s);return;}}catch(e){}
+  if(n>60){clearInterval(fwWait);fwWait=0;editing=false;$('fwMsg').textContent='Not back after 3 minutes. Refresh the page; if the version is still old, try again.';}},3000);}
 async function post(url){try{render(await api(url,{method:'POST'}));}catch(e){$('msg').textContent=e.message;}}
 function confirmPost(q,url){if(confirm(q))fetch(url,{method:'POST'}).then(r=>r.text()).then(t=>alert(t));}
 async function refresh(){try{render(await api('/api/state'));}catch(e){$('statusPill').textContent='offline';}}
@@ -154,7 +164,11 @@ function render(s){S=s;
  if(!editing)document.querySelectorAll('[data-k]').forEach(el=>{const v=s.settings[el.dataset.k];if(v===undefined)return;
   if(el.type==='checkbox')el.checked=v;else el.value=v;showVal(el);});
  $('goalColorRow').style.display=s.settings.goalMode==4?'':'none';$('idleColorRow').style.display=s.settings.idleMode==4?'':'none';
- $('devInfo').textContent=`Version ${s.version} · ${s.ip} · cellylight.local`;}
+ $('devInfo').textContent=`Version ${s.version} · ${s.ip} · cellylight.local`;
+ const u=s.update||{};$('fwInfo').textContent='Installed: v'+s.version+(u.latest?(u.available?' · New: v'+u.latest:' · Latest: v'+u.latest):'');
+ $('btnFwInstall').style.display=u.available&&!u.busy?'':'none';$('btnFwInstall').textContent='⬇ Update to v'+(u.latest||'');
+ if(u.status&&!fwWait)$('fwMsg').textContent=u.status;
+ $('updNote').style.display=u.available?'':'none';$('updNote').textContent='Update available: v'+u.latest+' (Device tab)';}
 
 function showVal(el){const v=$('v-'+el.dataset.k);if(!v)return;const k=el.dataset.k;
  v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='flashHz'?el.value+' per second':k==='brightness'?Math.round(el.value/2)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
