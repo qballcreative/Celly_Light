@@ -171,7 +171,7 @@ function render(s){S=s;
  $('updNote').style.display=u.available?'':'none';$('updNote').textContent='Update available: v'+u.latest+' (Device tab)';}
 
 function showVal(el){const v=$('v-'+el.dataset.k);if(!v)return;const k=el.dataset.k;
- v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='flashHz'?el.value+' per second':k==='brightness'?Math.round(el.value/2)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
+ v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='flashHz'?el.value+' per second':k==='brightness'?Math.round(el.value/2.55)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
 let saveT=null;
 document.querySelectorAll('[data-k]').forEach(el=>{
  el.addEventListener('input',()=>{editing=1;showVal(el);});
