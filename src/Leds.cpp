@@ -142,8 +142,9 @@ void Leds::update() {
   strip.show();
 }
 
-// Goal celebration: a two-sided spinning beacon (about 1.5 turns a second) with fading tails,
-// primary colour on one side and secondary on the other. The last 25% switches to a full-ring strobe.
+// Goal celebration: lit and unlit blocks spin around the ring (6 on, 6 off, 6 on, 6 off on 24 LEDs),
+// one turn about every 2 s. With two colours the lit blocks alternate primary/secondary.
+// The last 25% switches to a full-ring strobe.
 void Leds::frameGoal(uint32_t t) {
   const int n = settings.pixelCount;
   const uint32_t a = goalColorA(), b = goalColorB();
@@ -157,21 +158,12 @@ void Leds::frameGoal(uint32_t t) {
     return;
   }
 
-  // ~1.5 revolutions per second
-  float pos = fmodf(t * n * 1.5f / 1000.0f, (float)n);
-  int band = max(2, n / 4);
-  for (int k = 0; k < band * 2; k++) {
-    int idx = (int)pos - k;
-    float fade = 1.0f - (float)k / (band * 2);
-    uint32_t c = (k < band || a == b) ? a : b;
-    setPixel(idx, c, (uint8_t)(255 * fade * fade));
-  }
-  // Mirror band on the opposite side (two-sided beacon)
-  for (int k = 0; k < band * 2; k++) {
-    int idx = (int)pos + n / 2 - k;
-    float fade = 1.0f - (float)k / (band * 2);
-    uint32_t c = (a == b) ? a : b;
-    setPixel(idx, c, (uint8_t)(255 * fade * fade));
+  int block = max(1, n / 4);                   // 24 LEDs: blocks of 6
+  int shift = (int)(t * n / 2000);             // one full turn about every 2 s
+  for (int i = 0; i < n; i++) {
+    int seg = ((i + shift) / block) % 4;       // 0 lit, 1 off, 2 lit, 3 off
+    if (seg == 0) setPixel(i, a, 255);
+    else if (seg == 2) setPixel(i, b, 255);
   }
 }
 
