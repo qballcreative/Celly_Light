@@ -91,7 +91,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
   <p class="muted">Install the free <b>ntfy</b> app and subscribe to this topic. Before each game your phone asks if you're watching.</p>
   <label>ntfy topic</label><input type="text" data-k="topic" autocapitalize="none" autocorrect="off" spellcheck="false">
   <label>Ask this many minutes before puck drop</label><input type="number" min="5" max="180" data-k="lead" data-num>
-  <button class="act" onclick="post('/api/notify-test')">🔔 Send test notification</button></div>
+  <button class="act" onclick="notifyTest()">🔔 Send test notification</button><div id="ntfyMsg" class="muted" style="margin-top:6px"></div></div>
  <div class="card"><h2>Always on</h2><label class="check"><input type="checkbox" data-k="alwaysOn">Celebrate every game without asking</label></div>
 </section>
 
@@ -113,6 +113,7 @@ function tab(k){TABS.forEach(([x])=>{$('t-'+x).classList.toggle('active',x===k);
 tab('now');
 const team=c=>TEAMS.find(t=>t.code===c)||{code:c,name:c,primary:'#888'};
 async function api(url,opt){const r=await fetch(url,opt);if(!r.ok)throw new Error(await r.text());return r.json();}
+async function notifyTest(){const m=$('ntfyMsg');m.textContent='Sending…';try{const s=await api('/api/notify-test',{method:'POST'});render(s);m.textContent=s.message||'';}catch(e){m.textContent='Failed: '+e.message;}}
 async function post(url){try{render(await api(url,{method:'POST'}));}catch(e){$('msg').textContent=e.message;}}
 function confirmPost(q,url){if(confirm(q))fetch(url,{method:'POST'}).then(r=>r.text()).then(t=>alert(t));}
 async function refresh(){try{render(await api('/api/state'));}catch(e){$('statusPill').textContent='offline';}}

@@ -442,6 +442,11 @@ void Celly::testWin() {
 
 int Celly::sendTestNotice() {
   int code = postNtfy("Celly Light test", "Notifications work. Tap to open the control page.", "", "white_check_mark");
-  message = (code >= 200 && code < 300) ? "Test notification sent." : "Test failed (" + String(code) + ").";
+  if (code >= 200 && code < 300) message = "Test notification sent to topic " + String(settings.ntfyTopic) + ".";
+  else if (code == -1) message = "Test failed: not online, or no topic set.";
+  else if (code == -2) message = "Test failed: couldn't start the connection to ntfy.sh.";
+  else if (code < 0) message = "Test failed: " + HTTPClient::errorToString(code) + " (" + String(code) + ").";
+  else message = "Test failed: ntfy.sh answered HTTP " + String(code) + ".";
+  Serial.printf("[Celly] test notice -> %d\n", code);
   return code;
 }
