@@ -78,6 +78,7 @@ namespace {
     s["brightnessCap"] = BRIGHTNESS_CAP;
     s["idleGlow"] = settings.idleGlow;
     s["idleBrightness"] = settings.idleBrightness;
+    s["flashHz"] = settings.flashHz;
     s["idleMode"] = (uint8_t)settings.idleColorMode;
     s["idleColor"] = hex(settings.idleCustomColor);
     s["reverse"] = settings.reverseRotation;
@@ -169,6 +170,7 @@ namespace {
     if (b["goalColor"].is<const char*>()) settings.goalCustomColor = parseHex(b["goalColor"], settings.goalCustomColor);
     if (b["brightness"].is<int>()) settings.brightness = constrain(b["brightness"].as<int>(), 5, BRIGHTNESS_CAP);
     if (b["idleGlow"].is<bool>()) settings.idleGlow = b["idleGlow"];
+    if (b["flashHz"].is<int>()) settings.flashHz = constrain(b["flashHz"].as<int>(), 1, 10);
     if (b["idleBrightness"].is<int>()) settings.idleBrightness = constrain(b["idleBrightness"].as<int>(), 1, 100);
     if (b["idleMode"].is<int>()) settings.idleColorMode = (ColorMode)constrain(b["idleMode"].as<int>(), 1, 4);
     if (b["idleColor"].is<const char*>()) settings.idleCustomColor = parseHex(b["idleColor"], settings.idleCustomColor);

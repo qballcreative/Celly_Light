@@ -142,14 +142,15 @@ void Leds::update() {
   strip.show();
 }
 
-// Goal celebration: the whole ring flashes (80 ms on/off), alternating primary and secondary
+// Goal celebration: the whole ring flashes (speed set by flashHz), alternating primary and secondary
 // colours on each flash; one colour just flashes. A spin doesn't show through the tall diffuser.
 void Leds::frameGoal(uint32_t t) {
   const int n = settings.pixelCount;
   const uint32_t a = goalColorA(), b = goalColorB();
   clear();
-  bool on = (t / 80) % 2 == 0;
-  uint32_t c = ((t / 160) % 2 == 0) ? a : b;
+  uint32_t period = 1000 / constrain(settings.flashHz, 1, 10);   // one flash: on for half, off for half
+  bool on = (t % period) < period / 2;
+  uint32_t c = ((t / period) % 2 == 0) ? a : b;                  // colours alternate on each flash
   if (on) for (int i = 0; i < n; i++) setPixel(i, c, 255);
 }
 

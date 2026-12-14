@@ -68,6 +68,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
   <label>Colour</label><select id="goalMode" data-k="goalMode" data-num><option value="0">Classic goal red</option><option value="1">Team primary</option><option value="2">Team secondary</option><option value="3">Team colours (rotating)</option><option value="4">Custom</option></select>
   <div id="goalColorRow"><label>Custom colour</label><input type="color" data-k="goalColor"></div>
   <label>Brightness <span class="val" id="v-brightness"></span></label><input type="range" min="5" max="255" data-k="brightness" data-num>
+  <label>Flash speed <span class="val" id="v-flashHz"></span></label><input type="range" min="1" max="10" data-k="flashHz" data-num>
   <label class="check"><input type="checkbox" data-k="reverse">Reverse rotation (ceiling / upside-down mount)</label></div>
  <div class="card"><h2>Idle glow</h2><p class="muted">A soft glow while Celly Light is on and waiting for goals.</p>
   <label class="check"><input type="checkbox" data-k="idleGlow">Idle glow on</label>
@@ -156,7 +157,7 @@ function render(s){S=s;
  $('devInfo').textContent=`Version ${s.version} · ${s.ip} · cellylight.local`;}
 
 function showVal(el){const v=$('v-'+el.dataset.k);if(!v)return;const k=el.dataset.k;
- v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='brightness'?Math.round(el.value/2)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
+ v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='flashHz'?el.value+' per second':k==='brightness'?Math.round(el.value/2)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
 let saveT=null;
 document.querySelectorAll('[data-k]').forEach(el=>{
  el.addEventListener('input',()=>{editing=1;showVal(el);});

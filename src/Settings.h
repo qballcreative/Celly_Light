@@ -29,6 +29,7 @@ struct Settings {
   ColorMode goalColorMode;
   uint32_t goalCustomColor;               // 0xRRGGBB
   uint8_t brightness;                     // 0..BRIGHTNESS_CAP
+  uint8_t flashHz;                        // goal flashes per second, 1..10
   bool idleGlow;
   uint8_t idleBrightness;                 // 0..100 (% of brightness)
   ColorMode idleColorMode;                // TeamPrimary / TeamSecondary / TeamRotate / Custom
