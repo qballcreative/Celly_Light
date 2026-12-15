@@ -99,6 +99,10 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
  <div class="card"><h2>Game sync</h2>
   <label>Broadcast delay <span class="val" id="v-delay"></span></label><input type="range" min="0" max="120" data-k="delay" data-num>
   <p class="muted">Holds each celebration back to match your TV or stream (streams often run 30–60 s behind). Easiest: during a game, when the goal shows on your TV, tap <b>📺 Goal on my TV</b> on the Now tab, or press the light's button. The delay sets itself.</p></div>
+ <div class="card"><h2>Score feed test</h2>
+  <label class="check"><input type="checkbox" data-k="feedTest">Compare score sources during live games</label>
+  <p class="muted">Checks three NHL data sources every few seconds and notes which one shows each goal first. Leave it on for a game or two, then turn it off.</p>
+  <div id="feedLog" class="muted"></div></div>
  <div class="card"><h2>Test</h2><div class="row"><button class="act" onclick="post('/api/game?test=goal')">🥅 Goal</button><button class="act" onclick="post('/api/game?test=win')">🏆 Win</button></div>
   <p class="muted">Tests play even when Celly Light is off.</p></div>
  <div class="card"><h2>Firmware</h2><p class="muted" id="fwInfo"></p>
@@ -168,6 +172,7 @@ function render(s){S=s;
   if(el.type==='checkbox')el.checked=v;else el.value=v;showVal(el);});
  $('goalColorRow').style.display=s.settings.goalMode==4?'':'none';$('idleColorRow').style.display=s.settings.idleMode==4?'':'none';
  $('devInfo').textContent=`Version ${s.version} · ${s.ip} · cellylight.local`;
+ $('feedLog').innerHTML=(s.feedLog||[]).length?s.feedLog.map(x=>'<div>'+x+'</div>').join(''):(s.settings.feedTest?'Waiting for a goal…':'');
  const u=s.update||{};$('fwInfo').textContent='Installed: v'+s.version+(u.latest?(u.available?' · New: v'+u.latest:' · Latest: v'+u.latest):'');
  $('btnFwInstall').style.display=u.available&&!u.busy?'':'none';$('btnFwInstall').textContent='⬇ Update to v'+(u.latest||'');
  if(u.status&&!fwWait)$('fwMsg').textContent=u.status;

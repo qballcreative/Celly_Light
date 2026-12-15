@@ -35,6 +35,41 @@ namespace {
   uint32_t lastGoalAt = 0;        // millis() when the last real (not test) goal celebration started
   uint32_t syncWaitAt = 0;        // millis() of a sync tap that came before the light saw the goal
 
+  // Score feed test: when each source first showed each new goal total
+  struct FeedGoal { int total; time_t seen[League::FEEDS]; };
+  FeedGoal feedLog[8];
+  uint8_t feedLogN = 0;
+  int feedLast[League::FEEDS] = {-1, -1, -1};
+  uint32_t feedGame = 0;
+
+  void feedProbe() {
+    if (!settings.feedTest || !current.valid || !current.live()) return;
+    if (feedGame != current.id) {
+      feedGame = current.id; feedLogN = 0;
+      for (int i = 0; i < League::FEEDS; i++) feedLast[i] = -1;
+    }
+    int tot[League::FEEDS];
+    activeLeague().probeFeeds(current, tot);
+    time_t now = time(nullptr);
+    for (int s = 0; s < League::FEEDS; s++) {
+      if (tot[s] < 0) continue;
+      if (feedLast[s] < 0) { feedLast[s] = tot[s]; continue; }       // baseline
+      while (feedLast[s] < tot[s]) {                                  // each new goal this source shows
+        int goal = ++feedLast[s];
+        FeedGoal* e = nullptr;
+        for (uint8_t k = 0; k < feedLogN; k++) if (feedLog[k].total == goal) e = &feedLog[k];
+        if (!e) {
+          if (feedLogN == 8) { for (int k = 1; k < 8; k++) feedLog[k - 1] = feedLog[k]; feedLogN = 7; }
+          e = &feedLog[feedLogN++];
+          e->total = goal;
+          for (int k = 0; k < League::FEEDS; k++) e->seen[k] = 0;
+        }
+        if (!e->seen[s]) e->seen[s] = now;
+      }
+      if (tot[s] < feedLast[s]) feedLast[s] = tot[s];                 // goal called back
+    }
+  }
+
   uint32_t lastPoll = 0, nextPollMs = 0;
   uint32_t lastNoticeTry = 0;
   String message;
@@ -161,6 +196,7 @@ namespace {
     bool on = Celly::isOn();
     if (!current.valid) return leagueError.length() ? 30000UL : 10 * 60000UL;   // a failed lookup retries soon
     if (current.live()) {
+      if (settings.feedTest) return 3000;
       if (!on) return 60000;
       return current.state == GameState::Intermission ? 30000 : 3000;   // every 3 s while on (each check takes ~1 s itself)
     }
@@ -190,6 +226,7 @@ namespace {
       if (!armedGame) offAt = 0;
     }
     processScore(before.id == current.id ? before : current);
+    feedProbe();
     // Finished and switched off: look for the next game
     if (current.state == GameState::Final && armedGame != current.id) {
       GameInfo next;
@@ -441,6 +478,26 @@ void Celly::followTeam(const char* code) {
 void Celly::settingsChanged() {
   leds.applySettings();
   leds.showIdleOrOff(isOn());
+}
+
+String Celly::feedReport() {
+  // one line per goal: which source showed it first, and how many seconds later the others did
+  static const char* names[League::FEEDS] = {"summary", "play-by-play", "scoreboard"};
+  String out = "[";
+  for (uint8_t k = 0; k < feedLogN; k++) {
+    const FeedGoal& e = feedLog[k];
+    time_t first = 0;
+    for (int s = 0; s < League::FEEDS; s++) if (e.seen[s] && (!first || e.seen[s] < first)) first = e.seen[s];
+    String line = "Goal " + String(e.total) + ": ";
+    for (int s = 0; s < League::FEEDS; s++) {
+      if (s) line += ", ";
+      line += names[s];
+      line += e.seen[s] ? (e.seen[s] == first ? " first" : " +" + String((long)(e.seen[s] - first)) + " s") : " not yet";
+    }
+    if (k) out += ",";
+    out += "\"" + line + "\"";
+  }
+  return out + "]";
 }
 
 // "Goal on my TV": line the broadcast delay up with what the viewer sees.

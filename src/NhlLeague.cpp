@@ -217,6 +217,32 @@ public:
     readTeams(doc.as<JsonVariantConst>(), game);
     return true;
   }
+
+  void probeFeeds(const GameInfo& game, int totals[FEEDS]) override {
+    for (int i = 0; i < FEEDS; i++) totals[i] = -1;
+    if (!game.id) return;
+    JsonDocument filter;
+    filter["homeTeam"]["score"] = true;
+    filter["awayTeam"]["score"] = true;
+    const char* paths[2] = {"/landing", "/play-by-play"};
+    for (int i = 0; i < 2; i++) {
+      JsonDocument doc;
+      if (getJsonOnce(String(API) + "/gamecenter/" + game.id + paths[i], doc, filter))
+        totals[i] = (doc["homeTeam"]["score"] | 0) + (doc["awayTeam"]["score"] | 0);
+    }
+    // league scoreboard for the game's (Eastern) date
+    time_t et = game.startUtc - 5 * 3600;
+    struct tm t; gmtime_r(&et, &t);
+    char date[11]; strftime(date, sizeof(date), "%Y-%m-%d", &t);
+    JsonDocument f2;
+    JsonObject g = f2["games"].add<JsonObject>();
+    g["id"] = true; g["homeTeam"]["score"] = true; g["awayTeam"]["score"] = true;
+    JsonDocument doc;
+    if (getJsonOnce(String(API) + "/score/" + date, doc, f2)) {
+      for (JsonVariantConst x : doc["games"].as<JsonArrayConst>())
+        if ((x["id"] | 0u) == game.id) { totals[2] = (x["homeTeam"]["score"] | 0) + (x["awayTeam"]["score"] | 0); break; }
+    }
+  }
 };
 
 static NhlLeague nhl;

@@ -24,6 +24,7 @@ namespace Celly {
   void settingsChanged();              // re-apply lights after a settings change
 
   void testGoal();
+  String feedReport();                 // JSON array of lines from the score feed test
   bool canSync();                      // a goal was just celebrated or is waiting out the delay
   void syncToTv(bool allowWait);       // "Goal on my TV": set the broadcast delay from this moment
   void testWin();
