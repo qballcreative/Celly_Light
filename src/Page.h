@@ -36,12 +36,11 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 <section id="t-now">
  <div class="card"><h2 id="gameTitle">Next game</h2><div class="big" id="gameScore">–</div><div class="muted" id="gameInfo" style="text-align:center"></div>
   <button class="act go" id="btnOn">🚨 Turn On for This Game</button><button class="act" id="btnOff">⏹ Turn Off</button>
+  <button class="act" id="btnSync" onclick="post('/api/game?sync=1')">📺 Goal on my TV</button>
   <div id="msg" class="muted"></div><div id="updNote" class="muted" style="text-align:center;display:none;margin-top:6px;cursor:pointer;text-decoration:underline" onclick="tab('device')"></div></div>
  <div class="card"><h2>★ Your teams today</h2><div id="favToday" class="muted">Loading…</div></div>
  <div class="card"><h2>Other games today</h2><div id="otherToday" class="muted">Loading…</div>
   <p class="muted">Tap any game to turn Celly Light on for it and pick who you're cheering for.</p></div>
- <div class="card"><h2>Test</h2><div class="row"><button class="act" onclick="post('/api/game?test=goal')">🥅 Goal</button><button class="act" onclick="post('/api/game?test=win')">🏆 Win</button></div>
-  <p class="muted">Tests play even when Celly Light is off. Use the goal test to tune the broadcast delay against your TV.</p></div>
 </section>
 
 <div id="pick" onclick="if(event.target===this)closePick()"><div class="card"><h2 id="pickQ" style="text-align:center">Who are you cheering for?</h2>
@@ -81,8 +80,6 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 <section id="t-sound">
  <div class="card"><h2>Sound</h2>
   <label>Volume <span class="val" id="v-volume"></span></label><input type="range" min="0" max="100" data-k="volume" data-num>
-  <label>Broadcast delay <span class="val" id="v-delay"></span></label><input type="range" min="0" max="120" data-k="delay" data-num>
-  <p class="muted">Delays the celebration to match your TV or stream. Streams often run 30–60 s behind.</p>
   <label>Celebration length without a horn file <span class="val" id="v-celebrationSec"></span></label><input type="range" min="3" max="30" data-k="celebrationSec" data-num>
   <label class="check"><input type="checkbox" data-k="win">Win celebration (horn + team colours; only when switched on)</label></div>
 </section>
@@ -99,6 +96,11 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 <section id="t-device">
  <div class="card"><h2>Device</h2><label>Name</label><input type="text" data-k="name" maxlength="31">
   <p class="muted" id="devInfo"></p></div>
+ <div class="card"><h2>Game sync</h2>
+  <label>Broadcast delay <span class="val" id="v-delay"></span></label><input type="range" min="0" max="120" data-k="delay" data-num>
+  <p class="muted">Holds each celebration back to match your TV or stream (streams often run 30–60 s behind). Easiest: during a game, when the goal shows on your TV, tap <b>📺 Goal on my TV</b> on the Now tab, or press the light's button. The delay sets itself.</p></div>
+ <div class="card"><h2>Test</h2><div class="row"><button class="act" onclick="post('/api/game?test=goal')">🥅 Goal</button><button class="act" onclick="post('/api/game?test=win')">🏆 Win</button></div>
+  <p class="muted">Tests play even when Celly Light is off.</p></div>
  <div class="card"><h2>Firmware</h2><p class="muted" id="fwInfo"></p>
   <div class="row"><button class="act" onclick="fwCheck()">🔄 Check for update</button><button class="act go" id="btnFwInstall" onclick="fwInstall()" style="display:none">⬇ Update now</button></div>
   <div id="fwMsg" class="muted" style="margin-top:6px"></div>
@@ -140,7 +142,7 @@ function render(s){S=s;
   $('gameScore').textContent=live?`${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}`:new Date(g.start*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
   $('gameInfo').textContent={scheduled:'Scheduled',pregame:'Pre-game',live:'Live · P'+g.period,intermission:'Intermission',final:'Final'}[g.state]||'';}
  const ask=!s.settings.alwaysOn;
- $('btnOn').style.display=ask&&!s.on&&g.valid?'':'none';$('btnOff').style.display=ask&&s.on?'':'none';
+ $('btnOn').style.display=ask&&!s.on&&g.valid?'':'none';$('btnOff').style.display=ask&&s.on?'':'none';$('btnSync').style.display=s.on&&(g.state==='live'||g.state==='intermission')?'':'none';
  $('msg').textContent=s.message||'';
  // favourites
  const P=s.follow,others=s.favorites.filter(c=>c!==P),maxO=(s.maxFavorites||6)-1;

@@ -9,7 +9,7 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 
 - Off by default; pre-game phone prompt (free **ntfy** app) with Turn On / Skip
 - Turn on/off any time from the control page or the button, including mid-game
-- Broadcast delay (0–120 s) so the celebration matches your TV or stream
+- Broadcast delay (0–120 s) so the celebration matches your TV or stream. Sets itself: when the goal shows on your TV, tap **📺 Goal on my TV** (or press the light's button)
 - Your team's real horn: upload any audio clip from your phone; it's trimmed and converted for you
 - Today's games: pick any NHL game, favourite or not, and choose who you're cheering for. Lights use that team's colours; its horn plays if you've uploaded one, otherwise the built-in horn
 - A primary team (gets the pre-game prompt; the light returns to it after every game) plus up to 5 more favourites, each with its own horn (22 kHz, up to 12 s on 8 MB boards). Turn on pre-game prompts per favourite with the 🔔
@@ -86,7 +86,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 4. On your home WiFi, open **http://cellylight.local** (or the IP shown by the installer). Add it to your home screen.
 5. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
 6. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
-7. **Sound:** set the broadcast delay. Use **Now → Test → Goal** while watching a replay to match your TV.
+7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button.
 8. **Light:** set brightness, goal colours and flash speed.
 9. **Alerts:** install the free **ntfy** app (iOS/Android), tap **+**, enter the topic shown on the Alerts tab (server **ntfy.sh**), allow notifications, then tap **Send test notification**.
 
@@ -94,7 +94,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 
 | Press | Action |
 |---|---|
-| Single | Test goal celebration |
+| Single | Within 90 s after a goal: sync the broadcast delay to your TV. Otherwise: test goal celebration |
 | Double | Volume step (20% → 100%, then back to 20%) |
 | Triple | Switch on/off for the current game |
 | Hold 10 s | Forget WiFi and open the setup hotspot |

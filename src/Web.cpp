@@ -164,6 +164,7 @@ namespace {
                                              server.hasArg("team") ? server.arg("team").c_str() : nullptr);
     else if (server.hasArg("off")) Celly::switchOff("web");
     else if (server.hasArg("skip")) Celly::skip(strtoul(server.arg("skip").c_str(), nullptr, 10));
+    else if (server.hasArg("sync")) Celly::syncToTv(true);
     else if (server.arg("test") == "goal") Celly::testGoal();
     else if (server.arg("test") == "win") Celly::testWin();
     sendState();

@@ -30,6 +30,11 @@ namespace {
   Pending queue[8];
   uint8_t queued = 0;
 
+  // "Goal on my TV" sync
+  constexpr uint32_t SYNC_WINDOW_MS = 90000;
+  uint32_t lastGoalAt = 0;        // millis() when the last real (not test) goal celebration started
+  uint32_t syncWaitAt = 0;        // millis() of a sync tap that came before the light saw the goal
+
   uint32_t lastPoll = 0, nextPollMs = 0;
   uint32_t lastNoticeTry = 0;
   String message;
@@ -60,6 +65,14 @@ namespace {
 
   void enqueue(Kind k, uint32_t delayMs) {
     if (queued >= 8) return;
+    // The TV showed this goal before the light saw it (sync tap waiting): the delay is too long, so drop it and celebrate now
+    if (k == Kind::Goal && syncWaitAt && millis() - syncWaitAt <= SYNC_WINDOW_MS) {
+      syncWaitAt = 0;
+      settings.broadcastDelaySec = 0;
+      settingsSave();
+      message = "Delay set to 0 s: your TV was ahead of the score feed.";
+      delayMs = 0;
+    }
     queue[queued++] = {millis() + delayMs, k};
   }
 
@@ -81,6 +94,7 @@ namespace {
   }
 
   void celebrateGoal() {
+    lastGoalAt = millis();
     uint32_t ms = celebrationLengthMs();
     leds.showIdleOrOff(Celly::isOn());
     leds.playGoal(ms);
@@ -427,6 +441,46 @@ void Celly::followTeam(const char* code) {
 void Celly::settingsChanged() {
   leds.applySettings();
   leds.showIdleOrOff(isOn());
+}
+
+// "Goal on my TV": line the broadcast delay up with what the viewer sees.
+bool Celly::canSync() {
+  if (!isOn()) return false;
+  uint32_t now = millis();
+  if (lastGoalAt && now - lastGoalAt <= SYNC_WINDOW_MS) return true;
+  for (uint8_t i = 0; i < queued; i++) if (queue[i].kind == Kind::Goal) return true;
+  return false;
+}
+
+void Celly::syncToTv(bool allowWait) {
+  if (!isOn()) { message = "Sync works while Celly Light is switched on for a game."; return; }
+  uint32_t now = millis();
+  int oldDelay = settings.broadcastDelaySec;
+  // 1) The light already celebrated: add the gap between its celebration and the TV
+  if (lastGoalAt && now - lastGoalAt <= SYNC_WINDOW_MS) {
+    int add = (int)((now - lastGoalAt + 500) / 1000);
+    settings.broadcastDelaySec = constrain(oldDelay + add, 0, (int)MAX_BROADCAST_DELAY);
+    lastGoalAt = 0;
+    settingsSave();
+    message = "Delay set to " + String(settings.broadcastDelaySec) + " s (the light was " + String(add) + " s ahead of your TV).";
+    return;
+  }
+  // 2) The light has the goal but is still waiting out the delay: the delay is too long
+  for (uint8_t i = 0; i < queued; i++) {
+    if (queue[i].kind != Kind::Goal) continue;
+    uint32_t seenAt = queue[i].fireAt - oldDelay * 1000UL;     // when the light learned of the goal
+    int d = (int32_t)(now - seenAt) > 0 ? (int)((now - seenAt + 500) / 1000) : 0;
+    settings.broadcastDelaySec = constrain(d, 0, (int)MAX_BROADCAST_DELAY);
+    queue[i].fireAt = now;                                     // celebrate now, with the TV
+    settingsSave();
+    message = "Delay set to " + String(settings.broadcastDelaySec) + " s.";
+    return;
+  }
+  // 3) No goal yet: the TV is ahead of the score feed. Wait up to 90 s for the light to see it.
+  if (allowWait) {
+    syncWaitAt = now;
+    message = "Waiting for the score feed to show the goal…";
+  }
 }
 
 void Celly::testGoal() {

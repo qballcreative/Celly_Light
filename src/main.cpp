@@ -46,7 +46,9 @@ static void handleSerial() {
 static void handleButton() {
   switch (button.poll()) {
     case ButtonEvent::Single:
-      Celly::testGoal();
+      // just after a goal (or while one waits out the delay): sync the delay to the TV; otherwise a test goal
+      if (Celly::canSync()) Celly::syncToTv(false);
+      else Celly::testGoal();
       break;
     case ButtonEvent::Double:
       settings.volume = settings.volume >= 100 ? 20 : min(100, settings.volume + 20);

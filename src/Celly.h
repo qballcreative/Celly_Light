@@ -24,6 +24,8 @@ namespace Celly {
   void settingsChanged();              // re-apply lights after a settings change
 
   void testGoal();
+  bool canSync();                      // a goal was just celebrated or is waiting out the delay
+  void syncToTv(bool allowWait);       // "Goal on my TV": set the broadcast delay from this moment
   void testWin();
   int sendTestNotice();                // HTTP status from ntfy
 }
