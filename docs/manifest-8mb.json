@@ -1,6 +1,6 @@
 {
   "name": "Celly Light",
-  "version": "0.1.26",
+  "version": "0.1.27",
   "new_install_prompt_erase": true,
   "builds": [
     {
