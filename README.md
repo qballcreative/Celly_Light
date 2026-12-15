@@ -111,7 +111,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 ## Notes and limitations
 
 - Scores come from the NHL's public web API, which is unofficial and could change.
-- Timing: the score feed posts goals a little after they happen. On slower streams the light goes off first and the delay lines it up; on cable and fast low-latency streams it can trail the TV by 10–20 s. Reviewed goals take longer, and a goal that's called back will already have been celebrated.
+- Timing: the light asks the NHL feed for an uncached answer each time (the feed's cache otherwise holds scores for ~19 s), so goals arrive as soon as the NHL posts them. The feed still posts goals a little after they happen. On slower streams the light goes off first and the delay lines it up; on cable and fast low-latency streams it can trail the TV by 10–20 s. Reviewed goals take longer, and a goal that's called back will already have been celebrated.
 - The ntfy Turn On / Skip buttons reach Celly Light on your home WiFi only (by design: not home, stays off). If a button doesn't respond, tap the notification to open the control page.
 - A default goal horn is built in (`src/DefaultHorn.h`). Upload your own per team on the Sound tab; only share horns you have the rights to.
 - To change the built-in horn: `python3 tools/make_default_horn.py your_horn.mp3` (needs ffmpeg), then rebuild.

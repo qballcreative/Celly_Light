@@ -35,7 +35,7 @@ public:
   // All games on a date ("YYYY-MM-DD") across the league. Returns count, or -1 on error.
   virtual int gamesOn(const char* date, GameInfo* out, int max) { return -1; }
   // Feed test: total goals in this game as each data source reports it right now (-1 = that request failed).
-  // Sources: 0 = game summary (what the light uses), 1 = play-by-play, 2 = league scoreboard.
+  // Sources: 0 = game summary, uncached (what the light uses), 1 = play-by-play, uncached, 2 = league scoreboard (cached).
   static constexpr int FEEDS = 3;
   virtual void probeFeeds(const GameInfo& game, int totals[FEEDS]) { for (int i = 0; i < FEEDS; i++) totals[i] = -1; }
 };

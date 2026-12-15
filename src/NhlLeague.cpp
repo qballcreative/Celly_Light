@@ -207,7 +207,9 @@ public:
     filter["clock"]["inIntermission"] = true;
 
     JsonDocument doc;
-    if (!getJson(String(API) + "/gamecenter/" + game.id + "/landing", doc, filter)) return false;
+    // The API sits behind a cache that can hold an answer for ~19 s. A unique tag on the address skips it,
+    // so a goal shows up as soon as the NHL posts it (measured: ~20 s sooner). One small request per poll.
+    if (!getJson(String(API) + "/gamecenter/" + game.id + "/landing?cb=" + String(millis()), doc, filter)) return false;
     GameState st = parseState(doc["gameState"]);
     if (st == GameState::Live && (doc["clock"]["inIntermission"] | false)) st = GameState::Intermission;
     game.state = st;
@@ -224,7 +226,8 @@ public:
     JsonDocument filter;
     filter["homeTeam"]["score"] = true;
     filter["awayTeam"]["score"] = true;
-    const char* paths[2] = {"/landing", "/play-by-play"};
+    String cb = "?cb=" + String(millis());
+    String paths[2] = {"/landing" + cb, "/play-by-play" + cb};
     for (int i = 0; i < 2; i++) {
       JsonDocument doc;
       if (getJsonOnce(String(API) + "/gamecenter/" + game.id + paths[i], doc, filter))

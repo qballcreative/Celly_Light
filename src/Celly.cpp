@@ -482,7 +482,7 @@ void Celly::settingsChanged() {
 
 String Celly::feedReport() {
   // one line per goal: which source showed it first, and how many seconds later the others did
-  static const char* names[League::FEEDS] = {"summary", "play-by-play", "scoreboard"};
+  static const char* names[League::FEEDS] = {"summary (used)", "play-by-play", "scoreboard (cached)"};
   String out = "[";
   for (uint8_t k = 0; k < feedLogN; k++) {
     const FeedGoal& e = feedLog[k];
