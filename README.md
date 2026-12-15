@@ -122,7 +122,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 - Inspired by [NHLGoalLight](https://github.com/RevelRob/NHLGoalLight) by RevelRob: thanks, Rob, for the idea and the encouragement.
 - Firmware: original code by QBall Creative, written from the Celly Light spec.
 - Default goal horn: recorded live and edited (looped, reverb) by Darrell Portz / QBall Creative.
-- Enclosure: original design by QBall Creative. Print files and assembly guide on MakerWorld (link coming soon).
+- Enclosure: original design by QBall Creative. Print files and assembly guide on [MakerWorld](https://makerworld.com/en/models/3826178-celly-light-wifi-hockey-goal-light).
 - Libraries: Adafruit NeoPixel (LGPL-3.0), ArduinoJson (MIT), Espressif Arduino core.
 
 ## Licence
@@ -131,7 +131,7 @@ MIT. See `LICENSE`.
 
 ## Enclosure
 
-The 3D-printed enclosure (print files, plates and the illustrated assembly guide) is published on MakerWorld: _link coming soon_. The assembly guide is also at https://celly.qballcreative.com/celly-light-assembly-guide.pdf.
+The 3D-printed enclosure (print files, plates and the illustrated assembly guide) is published on MakerWorld: https://makerworld.com/en/models/3826178-celly-light-wifi-hockey-goal-light. The assembly guide is also at https://celly.qballcreative.com/celly-light-assembly-guide.pdf.
 
 ## Web flasher (install from the browser)
 
