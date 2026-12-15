@@ -148,7 +148,7 @@ namespace {
     if (!current.valid) return leagueError.length() ? 30000UL : 10 * 60000UL;   // a failed lookup retries soon
     if (current.live()) {
       if (!on) return 60000;
-      return current.state == GameState::Intermission ? 30000 : 6000;
+      return current.state == GameState::Intermission ? 30000 : 3000;   // every 3 s while on (each check takes ~1 s itself)
     }
     if (current.state == GameState::Final) return on ? 15000 : 10 * 60000UL;
     if (Net::clockSet() && current.startUtc && current.startUtc - now < 30 * 60) return on ? 15000 : 60000;
