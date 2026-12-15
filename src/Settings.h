@@ -32,6 +32,7 @@ struct Settings {
   uint8_t flashHz;                        // goal flashes per second, 1..10
   bool idleGlow;
   uint8_t idleBrightness;                 // 0..100 (% of brightness)
+  uint8_t idleLeds;                       // how many LEDs glow: 0 = all, 4, or 1
   ColorMode idleColorMode;                // TeamPrimary / TeamSecondary / TeamRotate / Custom
   uint32_t idleCustomColor;
   bool reverseRotation;

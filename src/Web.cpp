@@ -86,6 +86,7 @@ namespace {
     s["idleBrightness"] = settings.idleBrightness;
     s["flashHz"] = settings.flashHz;
     s["idleMode"] = (uint8_t)settings.idleColorMode;
+    s["idleLeds"] = settings.idleLeds;
     s["idleColor"] = hex(settings.idleCustomColor);
     s["reverse"] = settings.reverseRotation;
     s["pixels"] = settings.pixelCount;
@@ -178,6 +179,7 @@ namespace {
     if (b["idleGlow"].is<bool>()) settings.idleGlow = b["idleGlow"];
     if (b["flashHz"].is<int>()) settings.flashHz = constrain(b["flashHz"].as<int>(), 1, 10);
     if (b["idleBrightness"].is<int>()) settings.idleBrightness = constrain(b["idleBrightness"].as<int>(), 1, 100);
+    if (b["idleLeds"].is<int>()) { int v = b["idleLeds"].as<int>(); settings.idleLeds = (v == 1 || v == 4) ? v : 0; }
     if (b["idleMode"].is<int>()) settings.idleColorMode = (ColorMode)constrain(b["idleMode"].as<int>(), 1, 4);
     if (b["idleColor"].is<const char*>()) settings.idleCustomColor = parseHex(b["idleColor"], settings.idleCustomColor);
     if (b["reverse"].is<bool>()) settings.reverseRotation = b["reverse"];

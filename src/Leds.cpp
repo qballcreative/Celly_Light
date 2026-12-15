@@ -171,9 +171,13 @@ void Leds::frameIdle() {
   uint8_t scale = (uint8_t)(255UL * settings.idleBrightness / 100);
   uint32_t c = idleColor();
   bool rotate = settings.idleColorMode == ColorMode::TeamRotate;
-  for (int i = 0; i < settings.pixelCount; i++) {
-    uint32_t pc = rotate && (i % 2) ? colorFor(ColorMode::TeamRotate, 0, true) : c;
-    setPixel(i, pc, scale);
+  // light all LEDs, or just 4 (evenly spaced) or 1, for a dimmer standby than 1 % allows
+  const int n = settings.pixelCount;
+  const int lit = (settings.idleLeds > 0 && settings.idleLeds < n) ? settings.idleLeds : n;
+  const int step = max(1, n / lit);
+  for (int k = 0; k < lit; k++) {
+    uint32_t pc = rotate && (k % 2) ? colorFor(ColorMode::TeamRotate, 0, true) : c;
+    setPixel(k * step, pc, scale);
   }
 }
 

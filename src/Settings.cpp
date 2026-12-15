@@ -28,6 +28,7 @@ void settingsDefaults(Settings& s) {
   s.brightness = 230;
   s.idleGlow = true;
   s.idleBrightness = 15;
+  s.idleLeds = 4;
   s.flashHz = 6;
   s.idleColorMode = ColorMode::TeamPrimary;
   s.idleCustomColor = 0xFFFFFF;
@@ -101,6 +102,7 @@ void settingsLoad() {
   settings.idleBrightness  = prefs.getUChar("idleBr", settings.idleBrightness);
   settings.flashHz         = constrain(prefs.getUChar("flashHz", settings.flashHz), 1, 10);
   settings.idleColorMode   = (ColorMode)prefs.getUChar("iMode", (uint8_t)settings.idleColorMode);
+  settings.idleLeds        = prefs.getUChar("iLeds", settings.idleLeds);
   settings.idleCustomColor = prefs.getULong("iColor", settings.idleCustomColor);
   settings.reverseRotation = prefs.getBool("reverse", settings.reverseRotation);
   settings.pixelCount      = constrain(prefs.getUChar("pixels", settings.pixelCount), 1, MAX_PIXELS);
@@ -146,6 +148,7 @@ void settingsSave() {
   prefs.putUChar("idleBr", settings.idleBrightness);
   prefs.putUChar("flashHz", settings.flashHz);
   prefs.putUChar("iMode", (uint8_t)settings.idleColorMode);
+  prefs.putUChar("iLeds", settings.idleLeds);
   prefs.putULong("iColor", settings.idleCustomColor);
   prefs.putBool("reverse", settings.reverseRotation);
   prefs.putUChar("pixels", settings.pixelCount);

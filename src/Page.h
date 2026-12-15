@@ -72,6 +72,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
  <div class="card"><h2>Idle glow</h2><p class="muted">A soft glow while Celly Light is on and waiting for goals.</p>
   <label class="check"><input type="checkbox" data-k="idleGlow">Idle glow on</label>
   <label>Glow brightness <span class="val" id="v-idleBrightness"></span></label><input type="range" min="1" max="100" data-k="idleBrightness" data-num>
+  <label>Glowing LEDs</label><select data-k="idleLeds" data-num><option value="0">All 24 (brightest)</option><option value="4">4 (dimmer, still even)</option><option value="1">1 (dimmest, a soft spot)</option></select>
   <label>Glow colour</label><select data-k="idleMode" data-num id="idleMode"><option value="1">Team primary</option><option value="2">Team secondary</option><option value="3">Team colours</option><option value="4">Custom</option></select>
   <div id="idleColorRow"><label>Custom colour</label><input type="color" data-k="idleColor"></div></div>
  <div class="card"><h2>LED ring</h2><label>Number of LEDs</label><input type="number" min="1" max="60" data-k="pixels" data-num></div>
