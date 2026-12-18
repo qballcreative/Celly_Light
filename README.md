@@ -10,6 +10,7 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 - Off by default; pre-game phone prompt (free **ntfy** app) with Turn On / Skip
 - Turn on/off any time from the control page or the button, including mid-game
 - Broadcast delay (0–120 s) so the celebration matches your TV or stream. Sets itself: when the goal shows on your TV, tap **📺 Goal on my TV** (or press the light's button)
+- Manual goal trigger for fast streams: press the button (or **🚨 GOAL!** in the app) when you see the goal and it goes off instantly; the feed's goal is skipped when it arrives
 - Your team's real horn: upload any audio clip from your phone; it's trimmed and converted for you
 - Today's games: pick any NHL game, favourite or not, and choose who you're cheering for. Lights use that team's colours; its horn plays if you've uploaded one, otherwise the built-in horn
 - A primary team (gets the pre-game prompt; the light returns to it after every game) plus up to 5 more favourites, each with its own horn (22 kHz, up to 12 s on 8 MB boards). Turn on pre-game prompts per favourite with the 🔔
@@ -86,7 +87,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 4. On your home WiFi, open **http://cellylight.local** (or the IP shown by the installer). Add it to your home screen.
 5. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
 6. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
-7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button.
+7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button. If your stream is ahead of the score feed, set **Goal trigger** to **Manual** and press the button or **🚨 GOAL!** when you see a goal.
 8. **Light:** set brightness, goal colours and flash speed.
 9. **Alerts:** install the free **ntfy** app (iOS/Android), tap **+**, enter the topic shown on the Alerts tab (server **ntfy.sh**), allow notifications, then tap **Send test notification**.
 
@@ -94,7 +95,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 
 | Press | Action |
 |---|---|
-| Single | Within 90 s after a goal: sync the broadcast delay to your TV. Otherwise: test goal celebration |
+| Single | Manual trigger: celebrate a goal now. Auto: within 90 s after a goal, sync the broadcast delay to your TV; otherwise a test goal |
 | Double | Volume step (20% → 100%, then back to 20%) |
 | Triple | Switch on/off for the current game |
 | Hold 10 s | Forget WiFi and open the setup hotspot |
@@ -111,7 +112,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 ## Notes and limitations
 
 - Scores come from the NHL's public web API, which is unofficial and could change.
-- Timing: the light asks the NHL feed for an uncached answer each time (the feed's cache otherwise holds scores for ~19 s), so goals arrive as soon as the NHL posts them. The feed still posts goals a little after they happen. On slower streams the light goes off first and the delay lines it up; on cable and fast low-latency streams it can trail the TV by 10–20 s. Reviewed goals take longer, and a goal that's called back will already have been celebrated.
+- Timing: the light asks the NHL feed for an uncached answer each time (the feed's cache otherwise holds scores for ~19 s), so goals arrive as soon as the NHL posts them. The feed still posts goals a little after they happen. On slower streams the light goes off first and the delay lines it up; on cable and fast low-latency streams it can trail the TV by 10–20 s; use the Manual goal trigger there. Reviewed goals take longer, and a goal that's called back will already have been celebrated.
 - The ntfy Turn On / Skip buttons reach Celly Light on your home WiFi only (by design: not home, stays off). If a button doesn't respond, tap the notification to open the control page.
 - A default goal horn is built in (`src/DefaultHorn.h`). Upload your own per team on the Sound tab; only share horns you have the rights to.
 - To change the built-in horn: `python3 tools/make_default_horn.py your_horn.mp3` (needs ffmpeg), then rebuild.

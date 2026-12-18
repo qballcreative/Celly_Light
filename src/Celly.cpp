@@ -35,6 +35,11 @@ namespace {
   uint32_t lastGoalAt = 0;        // millis() when the last real (not test) goal celebration started
   uint32_t syncWaitAt = 0;        // millis() of a sync tap that came before the light saw the goal
 
+  // Manual goals: each press celebrates now and "uses up" the next goal the score feed reports
+  constexpr uint32_t MANUAL_WINDOW_MS = 120000;
+  uint8_t manualPending = 0;      // presses not yet confirmed by the feed
+  uint32_t manualAt = 0;          // millis() of the latest press
+
   uint32_t lastPoll = 0, nextPollMs = 0;
   uint32_t lastNoticeTry = 0;
   String message;
@@ -135,7 +140,12 @@ namespace {
       celebratedScore = score;
     } else if (score > celebratedScore) {
       celebratedScore = score;                 // several goals between polls = one celebration
-      enqueue(Kind::Goal, delayMs);
+      if (manualPending && millis() - manualAt <= MANUAL_WINDOW_MS) {
+        manualPending--;                       // already celebrated by hand
+        message = "Score feed confirmed your goal.";
+      } else {
+        enqueue(Kind::Goal, delayMs);
+      }
     } else if (before.valid && score < before.scoreFor(team)) {
       // Goal taken back (review): cancel it if it hasn't played yet.
       // celebratedScore stays high, so a reinstated goal isn't celebrated twice.
@@ -481,6 +491,16 @@ void Celly::syncToTv(bool allowWait) {
     syncWaitAt = now;
     message = "Waiting for the score feed to show the goal…";
   }
+}
+
+void Celly::manualGoal() {
+  if (!isOn()) { testGoal(); return; }          // switched off: same as a test
+  uint32_t now = millis();
+  if (manualPending && now - manualAt > MANUAL_WINDOW_MS) manualPending = 0;   // old unconfirmed press (called back)
+  if (manualPending < 5) manualPending++;
+  manualAt = now;
+  celebrateGoal();
+  message = "Goal! Waiting for the score feed to confirm it.";
 }
 
 void Celly::testGoal() {

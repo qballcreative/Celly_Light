@@ -26,6 +26,7 @@ namespace Celly {
   void testGoal();
   bool canSync();                      // a goal was just celebrated or is waiting out the delay
   void syncToTv(bool allowWait);       // "Goal on my TV": set the broadcast delay from this moment
+  void manualGoal();                   // Manual mode: celebrate now; the score feed's goal is then skipped
   void testWin();
   int sendTestNotice();                // HTTP status from ntfy
 }

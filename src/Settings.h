@@ -43,6 +43,7 @@ struct Settings {
   uint16_t broadcastDelaySec;             // 0..MAX_BROADCAST_DELAY
   uint8_t celebrationSec;                 // light length when no horn file
   bool winCelebration;
+  bool manualGoals;                       // goal fires on a button/app press; the score feed confirms it
 
   // Alerts / arming
   bool alwaysOn;

@@ -95,6 +95,7 @@ namespace {
     s["celebrationSec"] = settings.celebrationSec;
     s["win"] = settings.winCelebration;
     s["alwaysOn"] = settings.alwaysOn;
+    s["manual"] = settings.manualGoals ? 1 : 0;
     s["topic"] = settings.ntfyTopic;
     s["lead"] = settings.notifyLeadMin;
     s["name"] = settings.deviceName;
@@ -165,6 +166,7 @@ namespace {
     else if (server.hasArg("off")) Celly::switchOff("web");
     else if (server.hasArg("skip")) Celly::skip(strtoul(server.arg("skip").c_str(), nullptr, 10));
     else if (server.hasArg("sync")) Celly::syncToTv(true);
+    else if (server.hasArg("goal")) Celly::manualGoal();
     else if (server.arg("test") == "goal") Celly::testGoal();
     else if (server.arg("test") == "win") Celly::testWin();
     sendState();
@@ -190,6 +192,7 @@ namespace {
     if (b["celebrationSec"].is<int>()) settings.celebrationSec = constrain(b["celebrationSec"].as<int>(), 3, MAX_CELEBRATION_SEC);
     if (b["win"].is<bool>()) settings.winCelebration = b["win"];
     if (b["alwaysOn"].is<bool>()) settings.alwaysOn = b["alwaysOn"];
+    if (b["manual"].is<int>()) settings.manualGoals = b["manual"].as<int>() == 1;
     if (b["lead"].is<int>()) settings.notifyLeadMin = constrain(b["lead"].as<int>(), 5, 180);
     if (b["topic"].is<const char*>()) {
       String t;
