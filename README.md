@@ -87,7 +87,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 4. On your home WiFi, open **http://cellylight.local** (or the IP shown by the installer). Add it to your home screen.
 5. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
 6. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
-7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button. If your stream is ahead of the score feed, set **Goal trigger** to **Manual** and press the button or **🚨 GOAL!** when you see a goal.
+7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button. If your stream is ahead of the score feed, set **Goal trigger** to **Manual** and press the button or **🚨 GOAL!** when you see a goal. Or stay on Auto and pause your stream for about 20 s at the start of the game, then tap **📺 Goal on my TV** on the first goal to fine-tune the delay.
 8. **Light:** set brightness, goal colours and flash speed.
 9. **Alerts:** install the free **ntfy** app (iOS/Android), tap **+**, enter the topic shown on the Alerts tab (server **ntfy.sh**), allow notifications, then tap **Send test notification**.
 
