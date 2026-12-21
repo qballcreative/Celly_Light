@@ -104,8 +104,9 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
  <div class="card"><h2>Game sync</h2>
   <label>Goal trigger</label><select data-k="manual" data-num><option value="0">Auto: the score feed sets it off</option><option value="1">Manual: I press GOAL when I see it</option></select>
   <p class="muted">The NHL score feed can run 15–20 s behind some streams. In <b>Manual</b>, press the light's button or <b>🚨 GOAL!</b> on the Now tab the moment you see a goal: it goes off instantly, and the feed's goal is skipped when it arrives. Goals you don't press still go off from the feed.</p>
-  <p class="muted"><b>Tip:</b> or stay on Auto and pause your stream for about 20 s at the start of the game. Your TV is then behind the feed, so the light sees goals first, and the delay holds each one back to match. Tap <b>📺 Goal on my TV</b> on the first goal to fine-tune it.</p>
+  <p class="muted"><b>Tip:</b> or stay on Auto and pause your stream for about 20 s at the start of the game. Your TV is then behind the feed, so the light sees goals first. The delay starts at 0 s each game, so on the first goal the light goes off before your TV: tap <b>📺 Goal on my TV</b> when it shows, and the delay sets itself to match for the rest of the game.</p>
   <label>Broadcast delay <span class="val" id="v-delay"></span></label><input type="range" min="0" max="120" data-k="delay" data-num>
+  <label class="check"><input type="checkbox" data-k="zeroDelay">Start each new game at 0 s, then tune it with 📺 Goal on my TV</label>
   <p class="muted">Holds each celebration back to match your TV or stream (streams often run 30–60 s behind). Easiest: during a game, when the goal shows on your TV, tap <b>📺 Goal on my TV</b> on the Now tab, or press the light's button. The delay sets itself.</p></div>
  <div class="card"><h2>Test</h2><div class="row"><button class="act" onclick="post('/api/game?test=goal')">🥅 Goal</button><button class="act" onclick="post('/api/game?test=win')">🏆 Win</button></div>
   <p class="muted">Tests play even when Celly Light is off.</p></div>

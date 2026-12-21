@@ -18,6 +18,7 @@ void reset() { g_goalHorns = g_winHorns = g_posts = 0; }
 int main() {
   settingsLoad();                       // defaults: follow EDM, delay 0, win on
   settings.broadcastDelaySec = 30;
+  settings.zeroDelayEachGame = false;   // scenarios A-K use a fixed 30 s delay
   Celly::begin();
 
   printf("Scenario A: switched on before the game, win\n");
@@ -186,6 +187,26 @@ int main() {
   Celly::switchOn(4000, "test");
   Celly::switchOffAll("test");
   CHECK(Celly::extraCount() == 0 && !Celly::isOn(), "turn off everything");
+
+  printf("Scenario L: delay starts at 0 each game, Goal on my TV sets it\n");
+  settings.zeroDelayEachGame = true; settings.broadcastDelaySec = 45;
+  newGame(5000, GameState::Live); setScore(0, 0); reset();
+  Celly::switchOn(5000, "test");
+  CHECK(settings.broadcastDelaySec == 0, "new game: delay reset to 0");
+  run(5000); setScore(1, 0); run(5000);
+  CHECK(g_goalHorns == 1, "goal goes off as soon as the feed has it");
+  run(17000); Celly::syncToTv(true);
+  CHECK(settings.broadcastDelaySec >= 17 && settings.broadcastDelaySec <= 23, "Goal on my TV ~20 s later sets the delay to ~20 s");
+  Celly::switchOff("test"); Celly::switchOn(5000, "test");
+  CHECK(settings.broadcastDelaySec >= 17, "switching the same game back on keeps the tuned delay");
+  Celly::switchOff("test");
+  newGame(5001, GameState::Scheduled); Celly::switchOn(5001, "test");
+  CHECK(settings.broadcastDelaySec == 0, "next game starts at 0 again");
+  Celly::switchOff("test");
+  settings.zeroDelayEachGame = false; settings.broadcastDelaySec = 40;
+  newGame(5002, GameState::Scheduled); Celly::switchOn(5002, "test");
+  CHECK(settings.broadcastDelaySec == 40, "setting off: fixed delay kept");
+  Celly::switchOff("test");
 
   printf("\n%s (%d failure%s)\n", fails ? "SOME TESTS FAILED" : "ALL TESTS PASSED", fails, fails == 1 ? "" : "s");
   return fails;

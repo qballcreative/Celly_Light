@@ -21,6 +21,7 @@ namespace {
   uint32_t armedGame = 0;         // switched on for this game
   uint32_t notifiedGame = 0;      // pre-game prompt already sent
   uint32_t skippedGame = 0;
+  uint32_t delayGame = 0;         // game the broadcast delay was last reset for (reset once per game, not on every switch-on)
   time_t armedAt = 0;
   int celebratedScore = -1;       // highest score already celebrated (or baseline)
   bool winQueued = false;
@@ -46,6 +47,17 @@ namespace {
 
   constexpr uint32_t ARM_MAX_SEC = 8 * 3600;
 
+  // Each stream's delay is different, so a new game starts at 0 s (setting, on by default):
+  // the light then goes off when the feed sees the goal, and "Goal on my TV" adds whatever the TV is behind.
+  void resetDelayFor(uint32_t gameId) {
+    if (!settings.zeroDelayEachGame || !gameId || gameId == delayGame) return;
+    delayGame = gameId;
+    if (settings.broadcastDelaySec) {
+      settings.broadcastDelaySec = 0;
+      settingsSave();
+    }
+  }
+
   // ---- other watched games ("Also watching") ----
   ExtraGame extras[MAX_EXTRA_GAMES];
   uint8_t extraN = 0;
@@ -67,6 +79,7 @@ namespace {
     p.putUInt("armed", armedGame);
     p.putUInt("notified", notifiedGame);
     p.putUInt("skipped", skippedGame);
+    p.putUInt("dgame", delayGame);
     p.putString("cheer", cheer);
     p.putUChar("xn", extraN);
     for (uint8_t i = 0; i < extraN; i++) {
@@ -84,6 +97,7 @@ namespace {
     armedGame = p.getUInt("armed", 0);
     notifiedGame = p.getUInt("notified", 0);
     skippedGame = p.getUInt("skipped", 0);
+    delayGame = p.getUInt("dgame", 0);
     String c = p.getString("cheer", "");
     extraN = 0;
     uint8_t xn = min<uint8_t>(p.getUChar("xn", 0), MAX_EXTRA_GAMES);
@@ -232,6 +246,7 @@ namespace {
     }
     if (!ok) return;
     if (before.id != current.id) {           // a different game: fresh baseline
+      if (settings.alwaysOn && current.valid) resetDelayFor(current.id);
       celebratedScore = -1;
       winQueued = false;
       if (!armedGame) offAt = 0;
@@ -508,6 +523,7 @@ bool Celly::switchOn(uint32_t gameId, const char* source, const char* team) {
   if (armedGame && armedGame != gameId) switchOff("another game");
   int xi = extraIndex(gameId);
   if (xi >= 0) removeExtraAt(xi);          // was an "also watching" game: now the main one
+  resetDelayFor(gameId);
   current = g;
   strlcpy(cheer, side, sizeof(cheer));
   armedGame = gameId;

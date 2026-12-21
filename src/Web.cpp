@@ -114,6 +114,7 @@ namespace {
     s["win"] = settings.winCelebration;
     s["alwaysOn"] = settings.alwaysOn;
     s["manual"] = settings.manualGoals ? 1 : 0;
+    s["zeroDelay"] = settings.zeroDelayEachGame;
     s["topic"] = settings.ntfyTopic;
     s["lead"] = settings.notifyLeadMin;
     s["name"] = settings.deviceName;
@@ -216,6 +217,7 @@ namespace {
     if (b["win"].is<bool>()) settings.winCelebration = b["win"];
     if (b["alwaysOn"].is<bool>()) settings.alwaysOn = b["alwaysOn"];
     if (b["manual"].is<int>()) settings.manualGoals = b["manual"].as<int>() == 1;
+    if (b["zeroDelay"].is<bool>()) settings.zeroDelayEachGame = b["zeroDelay"];
     if (b["lead"].is<int>()) settings.notifyLeadMin = constrain(b["lead"].as<int>(), 5, 180);
     if (b["topic"].is<const char*>()) {
       String t;

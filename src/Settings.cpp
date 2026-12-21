@@ -42,6 +42,7 @@ void settingsDefaults(Settings& s) {
 
   s.alwaysOn = false;
   s.manualGoals = false;
+  s.zeroDelayEachGame = true;
   s.notifyLeadMin = 30;
   // Hard-to-guess ntfy topic so strangers can't read your notices
   snprintf(s.ntfyTopic, sizeof(s.ntfyTopic), "celly-%08lx%04lx",
@@ -115,6 +116,7 @@ void settingsLoad() {
 
   settings.alwaysOn      = prefs.getBool("always", settings.alwaysOn);
   settings.manualGoals   = prefs.getBool("manual", settings.manualGoals);
+  settings.zeroDelayEachGame = prefs.getBool("zeroDelay", settings.zeroDelayEachGame);
   settings.notifyLeadMin = constrain(prefs.getUChar("lead", settings.notifyLeadMin), 5, 180);
   String topic = prefs.getString("topic", "");
   if (topic.length() >= 6) copyStr(settings.ntfyTopic, sizeof(settings.ntfyTopic), topic);
@@ -162,6 +164,7 @@ void settingsSave() {
 
   prefs.putBool("always", settings.alwaysOn);
   prefs.putBool("manual", settings.manualGoals);
+  prefs.putBool("zeroDelay", settings.zeroDelayEachGame);
   prefs.putString("topic", settings.ntfyTopic);
   prefs.putUChar("lead", settings.notifyLeadMin);
   prefs.end();
