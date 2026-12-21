@@ -46,6 +46,21 @@ namespace {
 
   constexpr uint32_t ARM_MAX_SEC = 8 * 3600;
 
+  // ---- other watched games ("Also watching") ----
+  ExtraGame extras[MAX_EXTRA_GAMES];
+  uint8_t extraN = 0;
+  uint8_t extraNext = 0;          // round-robin: one game refreshed per check
+  uint32_t extraPollAt = 0;
+  struct ExtraFire { char team[4]; ExtraAlert alert; };
+  ExtraFire extraWaiting[4];      // light/horn alerts waiting for the current celebration to finish
+  uint8_t extraWaitingN = 0;
+  constexpr uint32_t EXTRA_FLASH_MS = 3000;
+
+  int extraIndex(uint32_t id) {
+    for (uint8_t i = 0; i < extraN; i++) if (extras[i].game.id == id) return i;
+    return -1;
+  }
+
   void persist() {
     Preferences p;
     p.begin("cellyarm", false);
@@ -53,6 +68,13 @@ namespace {
     p.putUInt("notified", notifiedGame);
     p.putUInt("skipped", skippedGame);
     p.putString("cheer", cheer);
+    p.putUChar("xn", extraN);
+    for (uint8_t i = 0; i < extraN; i++) {
+      char key[4] = {'x', char('0' + i), 0};
+      char val[24];
+      snprintf(val, sizeof(val), "%lu,%s,%u", (unsigned long)extras[i].game.id, extras[i].team, (unsigned)extras[i].alert);
+      p.putString(key, val);
+    }
     p.end();
   }
 
@@ -63,6 +85,20 @@ namespace {
     notifiedGame = p.getUInt("notified", 0);
     skippedGame = p.getUInt("skipped", 0);
     String c = p.getString("cheer", "");
+    extraN = 0;
+    uint8_t xn = min<uint8_t>(p.getUChar("xn", 0), MAX_EXTRA_GAMES);
+    for (uint8_t i = 0; i < xn; i++) {
+      char key[4] = {'x', char('0' + i), 0};
+      String v = p.getString(key, "");
+      unsigned long id = 0; char team[4] = {0}; unsigned alert = 1;
+      if (sscanf(v.c_str(), "%lu,%3[A-Za-z],%u", &id, team, &alert) == 3 && id && findTeam(team)) {
+        ExtraGame& x = extras[extraN++];
+        x = ExtraGame();
+        x.game.id = id;                          // details and score load on the first check (baseline)
+        strlcpy(x.team, team, sizeof(x.team));
+        x.alert = (ExtraAlert)min<unsigned>(alert, 2);
+      }
+    }
     p.end();
     strlcpy(cheer, c.c_str(), sizeof(cheer));
     if (!armedGame) cheer[0] = 0;
@@ -91,12 +127,13 @@ namespace {
     }
   }
 
-  uint32_t celebrationLengthMs() {
-    uint32_t horn = Horns::durationMs(Celly::team());
+  uint32_t celebrationLengthMs(const char* team) {
+    uint32_t horn = Horns::durationMs(team);
     if (!horn) horn = DEFAULT_HORN_SAMPLES * 1000ULL / DEFAULT_HORN_RATE;   // built-in horn
     uint32_t ms = horn ? horn : settings.celebrationSec * 1000UL;
     return min<uint32_t>(ms, MAX_CELEBRATION_SEC * 1000UL);
   }
+  uint32_t celebrationLengthMs() { return celebrationLengthMs(Celly::team()); }
 
   void celebrateGoal() {
     lastGoalAt = millis();
@@ -260,7 +297,7 @@ namespace {
   enum class Due : uint8_t { No, Yes, Expired };
   Due promptDue(const GameInfo& g) {
     if (!g.valid || !g.id || g.state == GameState::Final) return Due::No;
-    if (g.id == armedGame || g.id == skippedGame) return Due::No;
+    if (g.id == armedGame || g.id == skippedGame || extraIndex(g.id) >= 0) return Due::No;
     time_t now = time(nullptr);
     if (now < g.startUtc - (time_t)settings.notifyLeadMin * 60) return Due::No;
     if (now > g.startUtc + 3 * 3600) return Due::Expired;
@@ -323,15 +360,96 @@ namespace {
   }
 }
 
+// ---- other watched games ----
+namespace {
+  void fireExtra(const ExtraFire& f) {
+    const Team* t = findTeam(f.team);
+    uint32_t a = t ? t->primary : 0xFF0000, b = t ? t->secondary : a;
+    if (f.alert == ExtraAlert::Full) {
+      uint32_t ms = celebrationLengthMs(f.team);
+      leds.playGoalIn(ms, a, b);
+      audio.playGoalHorn(f.team, ms);
+    } else if (f.alert == ExtraAlert::Flash) {
+      leds.playGoalIn(EXTRA_FLASH_MS, a, b);
+    }
+    Serial.printf("[Celly] other-game goal: %s\n", f.team);
+  }
+
+  // A light/horn alert waits while anything else is celebrating: the main game always comes first.
+  void runExtraQueue() {
+    if (!extraWaitingN || leds.celebrating() || audio.playing()) return;
+    for (uint8_t i = 0; i < queued; i++)                     // main-game goal about to play: let it go first
+      if (queue[i].kind == Kind::Goal && (int32_t)(queue[i].fireAt - millis()) < 1000) return;
+    ExtraFire f = extraWaiting[0];
+    for (uint8_t j = 1; j < extraWaitingN; j++) extraWaiting[j - 1] = extraWaiting[j];
+    extraWaitingN--;
+    fireExtra(f);
+  }
+
+  void extraGoal(const ExtraGame& x) {
+    const GameInfo& g = x.game;
+    String title = String(x.team) + " goal!";
+    String body = String(g.away) + " " + g.awayScore + " - " + g.homeScore + " " + g.home +
+                  (g.state == GameState::Live && g.period ? " · P" + String(g.period) : String(""));
+    postNtfy(title, body, "", "ice_hockey");                 // phone alert for every mode (if a topic is set)
+    message = title + " " + body;
+    if (x.alert != ExtraAlert::Phone && extraWaitingN < 4) {
+      ExtraFire& f = extraWaiting[extraWaitingN++];
+      strlcpy(f.team, x.team, sizeof(f.team));
+      f.alert = x.alert;
+    }
+  }
+
+  void removeExtraAt(uint8_t i) {
+    for (uint8_t j = i + 1; j < extraN; j++) extras[j - 1] = extras[j];
+    extraN--;
+    if (extraNext > i) extraNext--;
+  }
+
+  uint32_t extraInterval() {
+    time_t now = time(nullptr);
+    bool live = false, soon = false;
+    for (uint8_t i = 0; i < extraN; i++) {
+      const GameInfo& g = extras[i].game;
+      if (!g.valid || g.live()) live = true;                  // not loaded yet: check soon
+      else if (!g.startUtc || g.startUtc - now < 30 * 60) soon = true;
+    }
+    return live ? 4000 : soon ? 30000 : 5 * 60000UL;         // live: each game every ~4 s x games watched
+  }
+
+  void pollExtras() {
+    if (!extraN) return;
+    if (extraPollAt && millis() - extraPollAt < extraInterval()) return;
+    extraPollAt = millis();
+    if (extraNext >= extraN) extraNext = 0;
+    uint8_t i = extraNext++;
+    ExtraGame& x = extras[i];
+    if (!activeLeague().refresh(x.game) || !x.game.home[0]) return;
+    x.game.valid = true;
+    int score = x.game.scoreFor(x.team);
+    if (x.celebrated < 0) x.celebrated = score;              // first reading: baseline
+    else if (score > x.celebrated) {                         // several goals between checks = one alert
+      x.celebrated = score;
+      extraGoal(x);
+    }                                                        // a score going down (review) is ignored
+    if (x.game.state == GameState::Final) {
+      Serial.printf("[Celly] stopped watching game %lu (final)\n", (unsigned long)x.game.id);
+      removeExtraAt(i);
+      persist();
+    }
+  }
+}
+
 // ================= public =================
 void Celly::begin() {
   restore();
+  extraPollAt = 0;
   if (armedGame) { celebratedScore = -1; armedAt = 0; }
   leds.showIdleOrOff(isOn());
 }
 
 void Celly::loop() {
-  if (!Net::online()) { runQueue(); return; }
+  if (!Net::online()) { runQueue(); runExtraQueue(); return; }
   if (armedGame && !armedAt && Net::clockSet()) armedAt = time(nullptr);
   uint32_t now = millis();
   if (!lastPoll || now - lastPoll >= nextPollMs) {
@@ -340,6 +458,8 @@ void Celly::loop() {
     nextPollMs = pollInterval();
   }
   runQueue();
+  pollExtras();
+  runExtraQueue();
   manageAutoOff();
   checkPregamePrompt();
   checkFavoritePrompts();
@@ -386,6 +506,8 @@ bool Celly::switchOn(uint32_t gameId, const char* source, const char* team) {
   } else { message = "Pick a team to cheer for."; return false; }
 
   if (armedGame && armedGame != gameId) switchOff("another game");
+  int xi = extraIndex(gameId);
+  if (xi >= 0) removeExtraAt(xi);          // was an "also watching" game: now the main one
   current = g;
   strlcpy(cheer, side, sizeof(cheer));
   armedGame = gameId;
@@ -523,4 +645,62 @@ int Celly::sendTestNotice() {
   else message = "Test failed: ntfy.sh answered HTTP " + String(code) + ".";
   Serial.printf("[Celly] test notice -> %d\n", code);
   return code;
+}
+
+// ---- Also watching ----
+bool Celly::watchExtra(uint32_t gameId, const char* team, ExtraAlert alert) {
+  if (!gameId) { message = "Pick a game."; return false; }
+  if (gameId == armedGame) { message = "That's already your main game."; return false; }
+  if ((uint8_t)alert > 2) alert = ExtraAlert::Flash;
+  int xi = extraIndex(gameId);
+  GameInfo g;
+  if (xi >= 0) g = extras[xi].game;
+  else {
+    if (extraN >= MAX_EXTRA_GAMES) { message = "You're already watching " + String(MAX_EXTRA_GAMES) + " other games. Remove one first."; return false; }
+    g.id = gameId;
+    if (!activeLeague().refresh(g) || !g.home[0]) { message = "Couldn't load that game."; return false; }
+    g.valid = true;
+    if (g.state == GameState::Final) { message = "That game is over."; return false; }
+  }
+  const char* side = nullptr;
+  if (team && !strcasecmp(team, g.home)) side = g.home;
+  else if (team && !strcasecmp(team, g.away)) side = g.away;
+  else { message = "Pick a team in that game."; return false; }
+
+  if (xi < 0) {
+    xi = extraN++;
+    extras[xi] = ExtraGame();
+    extras[xi].game = g;
+    extras[xi].celebrated = g.live() ? g.scoreFor(side) : -1;
+  } else if (strcasecmp(extras[xi].team, side)) {
+    extras[xi].celebrated = extras[xi].game.live() ? extras[xi].game.scoreFor(side) : -1;   // switched sides
+  }
+  strlcpy(extras[xi].team, side, sizeof(extras[xi].team));
+  extras[xi].alert = alert;
+  if (!favWasNotified(gameId)) favMarkNotified(gameId);    // no "Watching?" prompt for it later
+  if (skippedGame == gameId) skippedGame = 0;
+  persist();
+  extraPollAt = 0;                                           // check right away
+  static const char* how[] = {"horn + light", "quick flash + phone", "phone only"};
+  message = String("Also watching ") + g.away + " @ " + g.home + " for " + side + " (" + how[(uint8_t)alert] + ").";
+  Serial.printf("[Celly] also watching game %lu for %s, alert %u\n", (unsigned long)gameId, side, (unsigned)alert);
+  return true;
+}
+
+void Celly::unwatchExtra(uint32_t gameId) {
+  int xi = extraIndex(gameId);
+  if (xi < 0) return;
+  removeExtraAt(xi);
+  persist();
+  message = "Stopped watching that game.";
+}
+
+uint8_t Celly::extraCount() { return extraN; }
+const ExtraGame& Celly::extra(uint8_t i) { return extras[i < extraN ? i : 0]; }
+
+void Celly::switchOffAll(const char* source) {
+  extraN = 0;
+  extraNext = 0;
+  extraWaitingN = 0;
+  switchOff(source);                       // persists the empty list too
 }

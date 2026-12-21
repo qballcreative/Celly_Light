@@ -57,6 +57,24 @@ namespace {
     JsonArray prs = d["prompts"].to<JsonArray>();
     for (uint8_t i = 0; i < settings.promptCount; i++) prs.add(settings.promptTeams[i]);
 
+    JsonArray xs = d["extras"].to<JsonArray>();           // "Also watching" games
+    for (uint8_t i = 0; i < Celly::extraCount(); i++) {
+      const ExtraGame& x = Celly::extra(i);
+      JsonObject o = xs.add<JsonObject>();
+      o["id"] = x.game.id;
+      o["team"] = x.team;
+      o["alert"] = (uint8_t)x.alert;
+      o["loaded"] = x.game.valid;
+      o["home"] = x.game.home;
+      o["away"] = x.game.away;
+      o["homeScore"] = x.game.homeScore;
+      o["awayScore"] = x.game.awayScore;
+      o["state"] = stateName(x.game.state);
+      o["period"] = x.game.period;
+      o["start"] = (uint32_t)x.game.startUtc;
+    }
+    d["maxExtras"] = MAX_EXTRA_GAMES;
+
     const GameInfo& g = Celly::game();
     JsonObject jg = d["game"].to<JsonObject>();
     jg["valid"] = g.valid;
@@ -159,9 +177,14 @@ namespace {
     sendJson(d);
   }
 
-  // POST /api/game  ?on=<id|0>[&team=XXX]  ?off=1  ?skip=<id>  ?test=goal|win
+  // POST /api/game  ?on=<id|0>[&team=XXX]  ?off=1[&all=1]  ?skip=<id>  ?test=goal|win
+  //                ?watch=<id>&team=XXX&alert=0|1|2 (also watch: horn+light / flash+phone / phone only)  ?unwatch=<id>
   void handleGame() {
-    if (server.hasArg("on")) Celly::switchOn(strtoul(server.arg("on").c_str(), nullptr, 10), "web",
+    if (server.hasArg("watch")) Celly::watchExtra(strtoul(server.arg("watch").c_str(), nullptr, 10), server.arg("team").c_str(),
+                                                  (ExtraAlert)constrain(server.arg("alert").toInt(), 0, 2));
+    else if (server.hasArg("unwatch")) Celly::unwatchExtra(strtoul(server.arg("unwatch").c_str(), nullptr, 10));
+    else if (server.hasArg("off") && server.arg("all") == "1") Celly::switchOffAll("web");
+    else if (server.hasArg("on")) Celly::switchOn(strtoul(server.arg("on").c_str(), nullptr, 10), "web",
                                              server.hasArg("team") ? server.arg("team").c_str() : nullptr);
     else if (server.hasArg("off")) Celly::switchOff("web");
     else if (server.hasArg("skip")) Celly::skip(strtoul(server.arg("skip").c_str(), nullptr, 10));

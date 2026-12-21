@@ -13,6 +13,7 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 - Manual goal trigger for fast streams: press the button (or **🚨 GOAL!** in the app) when you see the goal and it goes off instantly; the feed's goal is skipped when it arrives
 - Your team's real horn: upload any audio clip from your phone; it's trimmed and converted for you
 - Today's games: pick any NHL game, favourite or not, and choose who you're cheering for. Lights use that team's colours; its horn plays if you've uploaded one, otherwise the built-in horn
+- Also watching: follow up to 3 more games alongside the one on your TV. Pick per game how their goals show up: full horn + light, a quick flash in that team's colours + a phone alert, or a phone alert only. They alert right away (no broadcast delay), and the game on your TV always comes first
 - A primary team (gets the pre-game prompt; the light returns to it after every game) plus up to 5 more favourites, each with its own horn (22 kHz, up to 12 s on 8 MB boards). Turn on pre-game prompts per favourite with the 🔔
 - Goal light: the whole ring flashes, alternating your team's two colours (or classic red, or any custom colour). Adjustable brightness and flash speed (1–10 flashes a second)
 - Idle glow while waiting for goals (on by default, adjustable)

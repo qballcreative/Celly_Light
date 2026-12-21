@@ -19,6 +19,7 @@ public:
 
   void showIdleOrOff(bool switchedOn);        // idle glow if on & enabled, else off
   void playGoal(uint32_t durationMs);
+  void playGoalIn(uint32_t durationMs, uint32_t a, uint32_t b);   // goal flash in given colours (another watched game)
   void playWin(uint32_t durationMs);
   void setEffect(LedEffect e);
   void stop(bool switchedOn);                 // end any celebration
@@ -35,6 +36,8 @@ private:
   bool idleAfter = false;
   volatile bool needsDraw = false;            // static effects redraw on the LED task
   volatile bool settingsDirty = false;
+  volatile bool colorsFixed = false;          // playGoalIn: these colours instead of the goal colour setting
+  volatile uint32_t fixedA = 0, fixedB = 0;
 
   void frameGoal(uint32_t t);
   void frameWin(uint32_t t);

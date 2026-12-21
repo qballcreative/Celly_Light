@@ -88,6 +88,15 @@ void Leds::showIdleOrOff(bool switchedOn) {
 }
 
 void Leds::playGoal(uint32_t durationMs) {
+  colorsFixed = false;
+  setEffect(LedEffect::Goal);
+  effectDuration = durationMs;
+}
+
+void Leds::playGoalIn(uint32_t durationMs, uint32_t a, uint32_t b) {
+  fixedA = a;
+  fixedB = b;
+  colorsFixed = true;
   setEffect(LedEffect::Goal);
   effectDuration = durationMs;
 }
@@ -146,7 +155,7 @@ void Leds::update() {
 // colours on each flash; one colour just flashes. A spin doesn't show through the tall diffuser.
 void Leds::frameGoal(uint32_t t) {
   const int n = settings.pixelCount;
-  const uint32_t a = goalColorA(), b = goalColorB();
+  const uint32_t a = colorsFixed ? fixedA : goalColorA(), b = colorsFixed ? fixedB : goalColorB();
   clear();
   uint32_t period = 1000 / constrain(settings.flashHz, 1, 10);   // one flash: on for half, off for half
   bool on = (t % period) < period / 2;

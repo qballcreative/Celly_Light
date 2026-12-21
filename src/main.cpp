@@ -58,7 +58,7 @@ static void handleButton() {
       Serial.printf("[Celly] volume %u%%\n", settings.volume);
       break;
     case ButtonEvent::Triple:
-      if (Celly::onForGame()) Celly::switchOff("button");
+      if (Celly::onForGame() || Celly::extraCount()) Celly::switchOffAll("button");   // off for everything
       else Celly::switchOn(0, "button");
       break;
     case ButtonEvent::LongHold:

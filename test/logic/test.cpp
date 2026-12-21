@@ -136,6 +136,57 @@ int main() {
   Celly::followTeam("MTL");
   CHECK(!strcmp(settings.follow, "MTL") && isFavorite("MTL"), "primary changed to a new team, added to favourites");
 
+  printf("Scenario K: also watching other games\n");
+  Celly::followTeam("EDM");
+  settings.broadcastDelaySec = 30;
+  newGame(4000, GameState::Live); setScore(0, 0);
+  mk(0, 4001, "BOS", "TOR", -30); g_day[0].state = GameState::Live; g_day[0].homeScore = 1;   // TOR leads 1-0 already
+  mk(1, 4002, "VAN", "SEA", -10); g_day[1].state = GameState::Live;
+  mk(2, 4003, "NYR", "NJD", -10); g_day[2].state = GameState::Live;
+  mk(3, 4004, "DAL", "STL", -10); g_day[3].state = GameState::Live;
+  mk(4, 4005, "ANA", "LAK", -10); g_day[4].state = GameState::Final;
+  g_dayCount = 5;
+  reset();
+  CHECK(Celly::switchOn(4000, "test"), "main game on: EDM");
+  CHECK(!Celly::watchExtra(4000, "EDM", ExtraAlert::Flash), "can't add the main game as an extra");
+  CHECK(Celly::watchExtra(4001, "TOR", ExtraAlert::Full), "also watching BOS @ TOR for TOR (horn + light)");
+  CHECK(Celly::watchExtra(4002, "VAN", ExtraAlert::Phone), "also watching VAN @ SEA (phone only)");
+  CHECK(!Celly::watchExtra(4005, "LAK", ExtraAlert::Flash), "finished game refused");
+  CHECK(!Celly::watchExtra(4003, "BOS", ExtraAlert::Flash), "team not in the game refused");
+  CHECK(Celly::watchExtra(4003, "NJD", ExtraAlert::Flash), "third extra game");
+  CHECK(!Celly::watchExtra(4004, "DAL", ExtraAlert::Flash), "a fourth is refused (max 3)");
+  CHECK(Celly::extraCount() == 3, "three extra games");
+  run(30000);
+  CHECK(g_goalHorns == 0 && g_posts == 0, "existing TOR goal not alerted (baseline)");
+  g_day[0].homeScore = 2; run(15000);
+  CHECK(g_goalHorns == 1 && !strcmp(g_hornTeam, "TOR") && g_posts == 1, "TOR goal: horn right away (no broadcast delay) + phone");
+  CHECK(Celly::isOn() && Celly::onForGame() == 4000, "main game still on");
+  g_day[0].awayScore = 1; run(15000);
+  CHECK(g_goalHorns == 1 && g_posts == 1, "BOS goal ignored");
+  g_day[1].awayScore = 1; run(15000);
+  CHECK(g_goalHorns == 1 && g_posts == 2, "VAN goal: phone alert only, no horn");
+  g_day[2].homeScore = 1; run(15000);
+  CHECK(g_goalHorns == 1 && g_posts == 3, "NJD goal: flash + phone, no horn");
+  setScore(1, 0); run(1000); run(31000);
+  CHECK(g_goalHorns == 2 && !strcmp(g_hornTeam, "EDM"), "main game goal still waits for its delay and plays");
+  g_day[1].awayScore = 0; run(15000); g_day[1].awayScore = 1; run(15000);
+  CHECK(g_posts == 3, "VAN goal overturned and reinstated: no second alert");
+  CHECK(Celly::watchExtra(4001, "TOR", ExtraAlert::Phone), "change TOR to phone only");
+  g_day[0].homeScore = 3; run(15000);
+  CHECK(g_goalHorns == 2 && g_posts == 4, "TOR goal now phone only");
+  g_day[0].state = GameState::Final; run(15000);
+  CHECK(Celly::extraCount() == 2, "finished extra game dropped");
+  Celly::unwatchExtra(4002);
+  CHECK(Celly::extraCount() == 1, "removed VAN @ SEA");
+  CHECK(Celly::switchOn(4003, "test", "NJD"), "make the NJD game the main game");
+  CHECK(Celly::extraCount() == 0 && Celly::onForGame() == 4003, "promoted: no longer an extra");
+  Celly::watchExtra(4002, "VAN", ExtraAlert::Flash);
+  Celly::switchOff("test");
+  CHECK(Celly::extraCount() == 1, "main switched off: other game keeps going");
+  Celly::switchOn(4000, "test");
+  Celly::switchOffAll("test");
+  CHECK(Celly::extraCount() == 0 && !Celly::isOn(), "turn off everything");
+
   printf("\n%s (%d failure%s)\n", fails ? "SOME TESTS FAILED" : "ALL TESTS PASSED", fails, fails == 1 ? "" : "s");
   return fails;
 }

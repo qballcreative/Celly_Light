@@ -39,12 +39,16 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
   <button class="act" id="btnSync" onclick="post('/api/game?sync=1')">📺 Goal on my TV</button>
   <button class="act go" id="btnGoal" onclick="post('/api/game?goal=1')">🚨 GOAL!</button>
   <div id="msg" class="muted"></div><div id="updNote" class="muted" style="text-align:center;display:none;margin-top:6px;cursor:pointer;text-decoration:underline" onclick="tab('device')"></div></div>
+ <div class="card" id="xCard" style="display:none"><h2>👀 Also watching</h2><div id="xList"></div>
+  <p class="muted">Goals in these games alert right away, with no broadcast delay. Phone alerts go to your ntfy topic (Alerts tab). Tap a game below to add one (up to <span id="xMax">3</span>).</p></div>
  <div class="card"><h2>★ Your teams today</h2><div id="favToday" class="muted">Loading…</div></div>
  <div class="card"><h2>Other games today</h2><div id="otherToday" class="muted">Loading…</div>
-  <p class="muted">Tap any game to turn Celly Light on for it and pick who you're cheering for.</p></div>
+  <p class="muted">Tap any game to turn Celly Light on for it and pick who you're cheering for. Already watching one? Add others under "Also watching" to hear about their goals too.</p></div>
 </section>
 
 <div id="pick" onclick="if(event.target===this)closePick()"><div class="card"><h2 id="pickQ" style="text-align:center">Who are you cheering for?</h2>
+ <div id="pickHowRow"><label>Watch it as</label><select id="pickHow"><option value="main">Main game (the one on my TV)</option>
+  <option value="1">Also watching: quick flash + phone alert</option><option value="0">Also watching: horn + light</option><option value="2">Also watching: phone alert only</option></select></div>
  <div class="row"><button class="act" id="pickA"></button><button class="act" id="pickH"></button></div>
  <button class="act" onclick="closePick()">Cancel</button></div></div>
 
@@ -137,7 +141,8 @@ async function refresh(){try{render(await api('/api/state'));}catch(e){$('status
 
 function render(s){S=s;
  $('devName').textContent='🚨 '+s.name;
- const p=$('statusPill');p.textContent=s.settings.alwaysOn?'ALWAYS ON':(s.on?'ON':'OFF');p.classList.toggle('on',s.on);
+ const X=s.extras||[],p=$('statusPill');p.textContent=s.settings.alwaysOn?'ALWAYS ON':(s.on?'ON':X.length?'WATCHING':'OFF');p.classList.toggle('on',s.on||X.length>0);
+ renderExtras(X);
  const g=s.game,f=s.on?(s.cheer||s.follow):s.follow;
  if(!g.valid){$('gameTitle').textContent=team(f).name;$('gameScore').textContent='No game found';$('gameInfo').textContent=S.leagueError||'';}
  else{const home=g.home===f,opp=home?g.away:g.home;
@@ -192,13 +197,30 @@ $('primary').onchange=e=>{const c=e.target.value;if(c===S.follow)return;
 $('btnOn').onclick=()=>{if(S&&S.game.valid)pickSide(S.game);};
 // Choose a side for a game (any game, favourite or not), then switch on
 function closePick(){$('pick').style.display='none';}
+const HOW=['Horn + light','Quick flash + phone','Phone only'];
+function renderExtras(X){$('xCard').style.display=X.length?'':'none';$('xMax').textContent=S.maxExtras||3;const L=$('xList');L.innerHTML='';
+ X.forEach(x=>{const d=document.createElement('div');d.className='card';d.style.cssText='margin:6px 0;padding:10px;border-color:'+team(x.team).primary;
+  const live=x.state==='live'||x.state==='intermission';
+  const t=document.createElement('div');t.style.fontWeight='700';
+  t.textContent=!x.loaded?`${x.away||''} @ ${x.home||''} · loading…`:live||x.state==='final'?`${x.away} ${x.awayScore} – ${x.homeScore} ${x.home} · ${x.state==='live'?'P'+x.period:x.state==='final'?'Final':'Int'}`:`${x.away} @ ${x.home} · ${new Date(x.start*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
+  const c=document.createElement('div');c.className='muted';c.textContent='Cheering for '+team(x.team).name;
+  const r=document.createElement('div');r.className='row';r.style.marginTop='6px';
+  const sel=document.createElement('select');HOW.forEach((h,i)=>sel.add(new Option(h,i)));sel.value=x.alert;
+  sel.onchange=()=>post(`/api/game?watch=${x.id}&team=${x.team}&alert=${sel.value}`);
+  const rm=document.createElement('button');rm.className='act';rm.textContent='✕ Stop';rm.style.cssText='flex:none;width:auto;margin:0;padding:10px 14px';
+  rm.onclick=()=>post('/api/game?unwatch='+x.id).then(loadToday);
+  r.append(sel,rm);d.append(t,c,r);L.appendChild(d);});}
 // readable text on a team-colour button
 function ink(hex){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (r*299+g*587+b*114)/1000>150?'#111':'#fff';}
 function pickSide(g){const fav=c=>S.favorites.includes(c)?' ★':'';
+ const X=S.extras||[],xg=X.find(x=>x.id===g.id),isMain=S.on&&S.onFor===g.id,hw=$('pickHow');
+ $('pickHowRow').style.display=isMain?'none':'';
+ hw.value=xg?String(xg.alert):(S.on&&!isMain&&!S.settings.alwaysOn)?'1':'main';
  $('pickQ').textContent=`${g.away} @ ${g.home}: who are you cheering for?`;
  $('pickA').textContent=team(g.away).name+fav(g.away);$('pickH').textContent=team(g.home).name+fav(g.home);
  [['pickA',g.away],['pickH',g.home]].forEach(([id,c])=>{const b=$(id),col=team(c).primary;b.style.background=col;b.style.color=ink(col);
-  b.onclick=()=>{closePick();post(`/api/game?on=${g.id}&team=${c}`);tab('now');window.scrollTo({top:0,behavior:'smooth'});};});
+  b.onclick=()=>{closePick();const h=isMain?'main':hw.value;
+   post(h==='main'?`/api/game?on=${g.id}&team=${c}`:`/api/game?watch=${g.id}&team=${c}&alert=${h}`).then(loadToday);tab('now');window.scrollTo({top:0,behavior:'smooth'});};});
  $('pick').style.display='flex';}
 let TODAY=[];
 async function loadToday(){const fe=$('favToday'),oe=$('otherToday');
@@ -211,8 +233,8 @@ async function loadToday(){const fe=$('favToday'),oe=$('otherToday');
  const row=g=>{const b=document.createElement('button');b.className='act';b.style.textAlign='left';
   const live=g.state==='live'||g.state==='intermission',done=g.state==='final';
   const when=live?`${g.awayScore}–${g.homeScore} · ${g.state==='live'?'P'+g.period:'Int'}`:done?`Final ${g.awayScore}–${g.homeScore}`:new Date(g.start*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-  const on=S&&S.on&&S.onFor===g.id;
-  b.textContent=`${on?'🚨 ':''}${fav(g.away)}${g.away} @ ${fav(g.home)}${g.home}   ·   ${when}`;
+  const on=S&&S.on&&S.onFor===g.id,xw=S&&(S.extras||[]).some(x=>x.id===g.id);
+  b.textContent=`${on?'🚨 ':xw?'👀 ':''}${fav(g.away)}${g.away} @ ${fav(g.home)}${g.home}   ·   ${when}`;
   b.disabled=done;if(done)b.style.opacity=.5;b.onclick=()=>pickSide(g);return b;};
  fe.innerHTML='';oe.innerHTML='';
  if(mine.length)mine.forEach(g=>fe.appendChild(row(g)));else fe.textContent='None of your teams play today.';
