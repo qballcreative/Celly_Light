@@ -44,7 +44,8 @@ namespace {
   uint16_t evFace = 0, evStop = 0;
   uint8_t evSyncKind = 0;
   uint32_t evSyncTap = 0;         // millis() of the tap, 0 = none pending
-  constexpr uint32_t EV_LOOKBACK_MS = 150000, EV_WAIT_MS = 60000;
+  constexpr uint32_t EV_WAIT_MS = 60000, EV_TOL_MS = 4000;
+  constexpr int EV_PAUSE_EXTRA_S = 3;
 
   // Manual goals: each press celebrates now and "uses up" the next goal the score feed reports
   constexpr uint32_t MANUAL_WINDOW_MS = 120000;
@@ -68,33 +69,44 @@ namespace {
   const char* evName(uint8_t k) { return k == 0 ? "puck drop" : "whistle"; }
   void resolveEventSync() {
     if (!evSyncTap) return;
-    uint32_t now = millis();
-    int64_t target = (int64_t)evSyncTap - (int64_t)settings.broadcastDelaySec * 1000;   // where we expect it, given the current delay
-    int64_t bestDist = INT64_MAX; uint32_t bestAt = 0;
+    uint32_t now = millis(), tap = evSyncTap;
+    // The light can't tell if your TV is ahead of the feed or behind it. Rule:
+    // an event already in the feed counts only if it sits within EV_TOL_MS of where the
+    // current delay says your TV is; otherwise the match is the NEXT one (TV ahead).
+    int64_t target = (int64_t)tap - (int64_t)settings.broadcastDelaySec * 1000;
+    int64_t bestDist = INT64_MAX; uint32_t pastAt = 0, nextAt = 0;
     for (uint8_t i = 0; i < seenCount; i++) {
       const SeenEvent& e = seen[i];
       if (e.kind != evSyncKind) continue;
-      if ((int32_t)(evSyncTap - e.at) > (int32_t)EV_LOOKBACK_MS) continue;
+      if ((int32_t)(e.at - tap) > 0) {                         // came in after the tap
+        if (!nextAt || (int32_t)(e.at - nextAt) < 0) nextAt = e.at;
+        continue;
+      }
       int64_t d = (int64_t)e.at - target; if (d < 0) d = -d;
-      if (d < bestDist) { bestDist = d; bestAt = e.at; }
+      if (d <= EV_TOL_MS && d < bestDist) { bestDist = d; pastAt = e.at; }
     }
-    // A later event could still be a closer match: keep waiting while that's possible
-    if ((int64_t)now - target < bestDist && now - evSyncTap < EV_WAIT_MS) return;
-    uint32_t tap = evSyncTap; evSyncTap = 0;
-    if (!bestAt) { message = String("The score feed didn't show a ") + evName(evSyncKind) + " near your tap. Try the next one."; return; }
-    int32_t diff = (int32_t)(tap - bestAt);
+    uint32_t at = pastAt ? pastAt : nextAt;
+    if (!at) {
+      if (now - tap < EV_WAIT_MS) return;                      // keep waiting for the next one
+      evSyncTap = 0;
+      message = String("The score feed didn't show a ") + evName(evSyncKind) + " within a minute of your tap. Try again.";
+      return;
+    }
+    evSyncTap = 0;
+    int32_t diff = (int32_t)(tap - at);
     if (diff >= 0) {
       settings.broadcastDelaySec = constrain((diff + 500) / 1000, 0, (int)MAX_BROADCAST_DELAY);
       settingsSave();
       message = "Delay set to " + String(settings.broadcastDelaySec) + " s, synced to the " + evName(evSyncKind) + ".";
     } else {
       int ahead = (-diff + 500) / 1000;
-      settings.broadcastDelaySec = 0;
+      settings.broadcastDelaySec = EV_PAUSE_EXTRA_S;            // assume you pause as told: TV ends up this far behind
       settingsSave();
-      message = "Your TV is " + String(ahead) + " s ahead of the score feed. Pause your stream about " + String(ahead + 3) +
-                " s, then sync again on the next " + evName(evSyncKind) + ".";
+      message = "Your TV is " + String(ahead) + " s ahead of the score feed. Pause your stream " + String(ahead + EV_PAUSE_EXTRA_S) +
+                " s, then tap again on the next " + evName(evSyncKind) + ".";
     }
   }
+
 
 
   constexpr uint32_t ARM_MAX_SEC = 8 * 3600;
