@@ -16,6 +16,8 @@ struct GameInfo {
   time_t startUtc = 0;
   GameState state = GameState::None;
   uint8_t period = 0;
+  uint16_t lastFaceoff = 0;    // highest play-by-play sortOrder of a faceoff (0 = none yet)
+  uint16_t lastStoppage = 0;   // same for a whistle (stoppage)
 
   bool isHome(const char* team) const { return strcasecmp(home, team) == 0; }
   int scoreFor(const char* team) const { return isHome(team) ? homeScore : awayScore; }

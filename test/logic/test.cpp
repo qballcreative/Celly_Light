@@ -136,6 +136,19 @@ int main() {
   Celly::followTeam("MTL");
   CHECK(!strcmp(settings.follow, "MTL") && isFavorite("MTL"), "primary changed to a new team, added to favourites");
 
+  printf("Scenario M: sync to a puck drop or whistle\n");
+  Celly::switchOff("test"); Celly::followTeam("EDM");
+  newGame(5001, GameState::Live); g_game.lastFaceoff = 5; g_game.lastStoppage = 4;
+  Celly::switchOn(5001, "test"); run(10000);
+  g_game.lastFaceoff = 12; run(20000);                     // the light sees a faceoff, the TV shows it 20 s later
+  Celly::syncEvent(0); run(70000);
+  CHECK(settings.broadcastDelaySec >= 18 && settings.broadcastDelaySec <= 22, "TV behind: delay set to ~20 s from the puck drop");
+  Celly::syncEvent(1); run(14000); g_game.lastStoppage = 9; run(70000);   // TV shows a whistle 14 s before the feed
+  CHECK(settings.broadcastDelaySec == 0 && Celly::statusMessage().indexOf("ahead") >= 0, "TV ahead: delay 0, tells you how long to pause");
+  Celly::syncEvent(0); run(70000);
+  CHECK(Celly::statusMessage().indexOf("didn't show") >= 0 || Celly::statusMessage().indexOf("Delay set") >= 0, "no matching event: answers within ~60 s");
+  Celly::switchOff("test");
+
   printf("\n%s (%d failure%s)\n", fails ? "SOME TESTS FAILED" : "ALL TESTS PASSED", fails, fails == 1 ? "" : "s");
   return fails;
 }
