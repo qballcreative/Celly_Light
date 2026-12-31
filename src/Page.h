@@ -38,7 +38,6 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
   <button class="act go" id="btnOn">🚨 Turn On for This Game</button><button class="act" id="btnOff">⏹ Turn Off</button>
   <button class="act" id="btnSync" onclick="post('/api/game?sync=1')">📺 Goal on my TV</button>
   <button class="act go" id="btnGoal" onclick="post('/api/game?goal=1')">🚨 GOAL!</button>
-  <div id="evSync" class="row" style="margin-top:8px"><select id="evKind"><option value="0">Puck drop</option><option value="1">Whistle</option></select><button class="act" style="margin-top:0" onclick="post('/api/game?event='+$('evKind').value)">📺 Saw it now</button></div>
   <div id="msg" class="muted"></div><div id="updNote" class="muted" style="text-align:center;display:none;margin-top:6px;cursor:pointer;text-decoration:underline" onclick="tab('device')"></div></div>
  <div class="card"><h2>★ Your teams today</h2><div id="favToday" class="muted">Loading…</div></div>
  <div class="card"><h2>Other games today</h2><div id="otherToday" class="muted">Loading…</div>
@@ -101,7 +100,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
  <div class="card"><h2>Game sync</h2>
   <label>Goal trigger</label><select data-k="manual" data-num><option value="0">Auto: the score feed sets it off</option><option value="1">Manual: I press GOAL when I see it</option></select>
   <p class="muted">The NHL score feed can run 15–20 s behind some streams. In <b>Manual</b>, press the light's button or <b>🚨 GOAL!</b> on the Now tab the moment you see a goal: it goes off instantly, and the feed's goal is skipped when it arrives. Goals you don't press still go off from the feed.</p>
-  <p class="muted"><b>Sync without waiting for a goal:</b> on the Now tab, pick <b>Puck drop</b> or <b>Whistle</b> and tap <b>📺 Saw it now</b> the moment you see one on TV. The light matches it to the score feed and sets the delay. If your TV is ahead of the feed, it tells you how many seconds to pause your stream; pause, then sync again on the next one.</p>
+  <p class="muted"><b>Tip:</b> or stay on Auto and pause your stream for about 20 s at the start of the game. Your TV is then behind the feed, so the light sees goals first, and the delay holds each one back to match. Tap <b>📺 Goal on my TV</b> on the first goal to fine-tune it.</p>
   <label>Broadcast delay <span class="val" id="v-delay"></span></label><input type="range" min="0" max="120" data-k="delay" data-num>
   <p class="muted">Holds each celebration back to match your TV or stream (streams often run 30–60 s behind). Easiest: during a game, when the goal shows on your TV, tap <b>📺 Goal on my TV</b> on the Now tab, or press the light's button. The delay sets itself.</p></div>
  <div class="card"><h2>Test</h2><div class="row"><button class="act" onclick="post('/api/game?test=goal')">🥅 Goal</button><button class="act" onclick="post('/api/game?test=win')">🏆 Win</button></div>
@@ -147,7 +146,7 @@ function render(s){S=s;
   $('gameScore').textContent=live?`${g.away} ${g.awayScore} – ${g.homeScore} ${g.home}`:new Date(g.start*1000).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'});
   $('gameInfo').textContent={scheduled:'Scheduled',pregame:'Pre-game',live:'Live · P'+g.period,intermission:'Intermission',final:'Final'}[g.state]||'';}
  const ask=!s.settings.alwaysOn;
- $('btnOn').style.display=ask&&!s.on&&g.valid?'':'none';$('btnOff').style.display=ask&&s.on?'':'none';var lv=s.on&&(g.state==='live'||g.state==='intermission');$('btnSync').style.display=lv&&!s.settings.manual?'':'none';$('btnGoal').style.display=lv&&s.settings.manual?'':'none';$('evSync').style.display=s.on&&(lv||g.state==='pregame')?'':'none';
+ $('btnOn').style.display=ask&&!s.on&&g.valid?'':'none';$('btnOff').style.display=ask&&s.on?'':'none';var lv=s.on&&(g.state==='live'||g.state==='intermission');$('btnSync').style.display=lv&&!s.settings.manual?'':'none';$('btnGoal').style.display=lv&&s.settings.manual?'':'none';
  $('msg').textContent=s.message||'';
  // favourites
  const P=s.follow,others=s.favorites.filter(c=>c!==P),maxO=(s.maxFavorites||6)-1;

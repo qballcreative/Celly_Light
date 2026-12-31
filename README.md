@@ -9,7 +9,7 @@ Celly Light stays dark and silent until you switch it on for a game. Before puck
 
 - Off by default; pre-game phone prompt (free **ntfy** app) with Turn On / Skip
 - Turn on/off any time from the control page or the button, including mid-game
-- Broadcast delay (0–120 s) so the celebration matches your TV or stream. Sets itself: when the goal shows on your TV, tap **📺 Goal on my TV** (or press the light's button), or sync any time on a puck drop or whistle
+- Broadcast delay (0–120 s) so the celebration matches your TV or stream. Sets itself: when the goal shows on your TV, tap **📺 Goal on my TV** (or press the light's button)
 - Manual goal trigger for fast streams: press the button (or **🚨 GOAL!** in the app) when you see the goal and it goes off instantly; the feed's goal is skipped when it arrives
 - Your team's real horn: upload any audio clip from your phone; it's trimmed and converted for you
 - Today's games: pick any NHL game, favourite or not, and choose who you're cheering for. Lights use that team's colours; its horn plays if you've uploaded one, otherwise the built-in horn
@@ -87,7 +87,7 @@ Don't power the light through the ESP32's own USB port. Use its USB port only fo
 4. On your home WiFi, open **http://cellylight.local** (or the IP shown by the installer). Add it to your home screen.
 5. **Teams:** pick your primary team, then add up to 5 more favourites (🔔 turns on their pre-game prompts).
 6. **Teams → Goal horns:** pick an audio file of your team's horn, set start and length, then **Convert & Upload**.
-7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button. If your stream is ahead of the score feed, set **Goal trigger** to **Manual** and press the button or **🚨 GOAL!** when you see a goal. No need to wait for a goal: on the Now tab pick **Puck drop** or **Whistle** and tap **📺 Saw it now** the moment you see one. The light matches it to the score feed and sets the delay. If your TV is ahead of the feed, it tells you how many seconds to pause your stream; pause, then sync again on the next one.
+7. **Device → Game sync:** set the broadcast delay, or let it set itself: during a game, when a goal shows on your TV, tap **📺 Goal on my TV** on the Now tab or press the light's button. If your stream is ahead of the score feed, set **Goal trigger** to **Manual** and press the button or **🚨 GOAL!** when you see a goal. Or stay on Auto and pause your stream for about 20 s at the start of the game, then tap **📺 Goal on my TV** on the first goal to fine-tune the delay.
 8. **Light:** set brightness, goal colours and flash speed.
 9. **Alerts:** install the free **ntfy** app (iOS/Android), tap **+**, enter the topic shown on the Alerts tab (server **ntfy.sh**), allow notifications, then tap **Send test notification**.
 

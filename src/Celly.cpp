@@ -35,18 +35,6 @@ namespace {
   uint32_t lastGoalAt = 0;        // millis() when the last real (not test) goal celebration started
   uint32_t syncWaitAt = 0;        // millis() of a sync tap that came before the light saw the goal
 
-  // Event sync: when the light first saw each recent faceoff / whistle in the feed
-  struct SeenEvent { uint8_t kind; uint32_t at; };
-  constexpr uint8_t SEEN_MAX = 16;
-  SeenEvent seen[SEEN_MAX];
-  uint8_t seenCount = 0, seenNext = 0;
-  uint32_t evGame = 0;            // game the event baseline belongs to
-  uint16_t evFace = 0, evStop = 0;
-  uint8_t evSyncKind = 0;
-  uint32_t evSyncTap = 0;         // millis() of the tap, 0 = none pending
-  constexpr uint32_t EV_WAIT_MS = 60000, EV_TOL_MS = 4000;
-  constexpr int EV_PAUSE_EXTRA_S = 3;
-
   // Manual goals: each press celebrates now and "uses up" the next goal the score feed reports
   constexpr uint32_t MANUAL_WINDOW_MS = 120000;
   uint8_t manualPending = 0;      // presses not yet confirmed by the feed
@@ -55,59 +43,6 @@ namespace {
   uint32_t lastPoll = 0, nextPollMs = 0;
   uint32_t lastNoticeTry = 0;
   String message;
-
-  void noteEvent(uint8_t kind) {
-    seen[seenNext] = {kind, millis()};
-    seenNext = (seenNext + 1) % SEEN_MAX;
-    if (seenCount < SEEN_MAX) seenCount++;
-  }
-  void trackEvents() {
-    if (evGame != current.id) { evGame = current.id; evFace = current.lastFaceoff; evStop = current.lastStoppage; seenCount = 0; return; }
-    if (current.lastFaceoff > evFace) { evFace = current.lastFaceoff; noteEvent(0); }
-    if (current.lastStoppage > evStop) { evStop = current.lastStoppage; noteEvent(1); }
-  }
-  const char* evName(uint8_t k) { return k == 0 ? "puck drop" : "whistle"; }
-  void resolveEventSync() {
-    if (!evSyncTap) return;
-    uint32_t now = millis(), tap = evSyncTap;
-    // The light can't tell if your TV is ahead of the feed or behind it. Rule:
-    // an event already in the feed counts only if it sits within EV_TOL_MS of where the
-    // current delay says your TV is; otherwise the match is the NEXT one (TV ahead).
-    int64_t target = (int64_t)tap - (int64_t)settings.broadcastDelaySec * 1000;
-    int64_t bestDist = INT64_MAX; uint32_t pastAt = 0, nextAt = 0;
-    for (uint8_t i = 0; i < seenCount; i++) {
-      const SeenEvent& e = seen[i];
-      if (e.kind != evSyncKind) continue;
-      if ((int32_t)(e.at - tap) > 0) {                         // came in after the tap
-        if (!nextAt || (int32_t)(e.at - nextAt) < 0) nextAt = e.at;
-        continue;
-      }
-      int64_t d = (int64_t)e.at - target; if (d < 0) d = -d;
-      if (d <= EV_TOL_MS && d < bestDist) { bestDist = d; pastAt = e.at; }
-    }
-    uint32_t at = pastAt ? pastAt : nextAt;
-    if (!at) {
-      if (now - tap < EV_WAIT_MS) return;                      // keep waiting for the next one
-      evSyncTap = 0;
-      message = String("The score feed didn't show a ") + evName(evSyncKind) + " within a minute of your tap. Try again.";
-      return;
-    }
-    evSyncTap = 0;
-    int32_t diff = (int32_t)(tap - at);
-    if (diff >= 0) {
-      settings.broadcastDelaySec = constrain((diff + 500) / 1000, 0, (int)MAX_BROADCAST_DELAY);
-      settingsSave();
-      message = "Delay set to " + String(settings.broadcastDelaySec) + " s, synced to the " + evName(evSyncKind) + ".";
-    } else {
-      int ahead = (-diff + 500) / 1000;
-      settings.broadcastDelaySec = EV_PAUSE_EXTRA_S;            // assume you pause as told: TV ends up this far behind
-      settingsSave();
-      message = "Your TV is " + String(ahead) + " s ahead of the score feed. Pause your stream " + String(ahead + EV_PAUSE_EXTRA_S) +
-                " s, then tap again on the next " + evName(evSyncKind) + ".";
-    }
-  }
-
-
 
   constexpr uint32_t ARM_MAX_SEC = 8 * 3600;
 
@@ -237,9 +172,8 @@ namespace {
     if (!current.valid) return leagueError.length() ? 30000UL : 10 * 60000UL;   // a failed lookup retries soon
     if (current.live()) {
       if (!on) return 60000;
-      return (current.state == GameState::Intermission && !evSyncTap) ? 10000 : 3000;   // every 3 s while on (each check takes ~1 s itself)
+      return current.state == GameState::Intermission ? 30000 : 3000;   // every 3 s while on (each check takes ~1 s itself)
     }
-    if (on && current.state == GameState::PreGame) return 3000;        // catch the opening puck drop
     if (current.state == GameState::Final) return on ? 15000 : 10 * 60000UL;
     if (Net::clockSet() && current.startUtc && current.startUtc - now < 30 * 60) return on ? 15000 : 60000;
     return 10 * 60000UL;
@@ -265,7 +199,6 @@ namespace {
       winQueued = false;
       if (!armedGame) offAt = 0;
     }
-    trackEvents();
     processScore(before.id == current.id ? before : current);
     // Finished and switched off: look for the next game
     if (current.state == GameState::Final && armedGame != current.id) {
@@ -406,7 +339,6 @@ void Celly::loop() {
     poll();
     nextPollMs = pollInterval();
   }
-  resolveEventSync();
   runQueue();
   manageAutoOff();
   checkPregamePrompt();
@@ -559,14 +491,6 @@ void Celly::syncToTv(bool allowWait) {
     syncWaitAt = now;
     message = "Waiting for the score feed to show the goal…";
   }
-}
-
-void Celly::syncEvent(uint8_t kind) {
-  if (!isOn()) { message = "Sync works while Celly Light is switched on for a game."; return; }
-  evSyncKind = kind > 1 ? 0 : kind;
-  evSyncTap = millis();
-  nextPollMs = 0;                                   // check the feed right away
-  message = String("Matching your ") + evName(evSyncKind) + " to the score feed…";
 }
 
 void Celly::manualGoal() {

@@ -209,25 +209,7 @@ public:
     JsonDocument doc;
     // The API sits behind a cache that can hold an answer for ~19 s. A unique tag on the address skips it,
     // so a goal shows up as soon as the NHL posts it (measured: ~20 s sooner). One small request per poll.
-    // The play-by-play feed carries the same score fields plus every faceoff and whistle,
-    // which "Sync to TV" matches your tap against. Fall back to the small landing feed.
-    JsonDocument pf = filter;
-    JsonObject play = pf["plays"].add<JsonObject>();
-    play["typeDescKey"] = true;
-    play["sortOrder"] = true;
-    bool pbp = getJson(String(API) + "/gamecenter/" + game.id + "/play-by-play?cb=" + String(millis()), doc, pf);
-    if (!pbp && !getJson(String(API) + "/gamecenter/" + game.id + "/landing?cb=" + String(millis()), doc, filter)) return false;
-    if (pbp) {
-      uint16_t fo = 0, st = 0;
-      for (JsonVariantConst p : doc["plays"].as<JsonArrayConst>()) {
-        const char* k = p["typeDescKey"] | "";
-        uint16_t so = p["sortOrder"] | 0;
-        if (!strcmp(k, "faceoff")) fo = max(fo, so);
-        else if (!strcmp(k, "stoppage")) st = max(st, so);
-      }
-      game.lastFaceoff = fo;
-      game.lastStoppage = st;
-    }
+    if (!getJson(String(API) + "/gamecenter/" + game.id + "/landing?cb=" + String(millis()), doc, filter)) return false;
     GameState st = parseState(doc["gameState"]);
     if (st == GameState::Live && (doc["clock"]["inIntermission"] | false)) st = GameState::Intermission;
     game.state = st;
