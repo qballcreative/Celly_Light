@@ -31,6 +31,7 @@ button.act.primary{background:var(--red)}button.act.go{background:var(--green)}.
 #pick{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#pick .card{width:100%;max-width:440px}
 </style></head><body>
 <header><h1 id="devName">🚨 Celly Light</h1><span id="statusPill" class="pill">…</span></header>
+<div id="updBar" style="display:none;margin:10px 12px 0;padding:10px 12px;border-radius:10px;background:#f5a623;color:#111;font-weight:600;align-items:center;justify-content:space-between;gap:10px"><span id="updBarTxt"></span><button id="updBarBtn" style="width:auto;margin:0;padding:6px 12px;background:#111;color:#fff;border:0;border-radius:8px" onclick="tab('device');fwInstall()">Update now</button></div>
 <nav id="tabs"></nav>
 <main>
 <section id="t-now">
@@ -175,7 +176,7 @@ function render(s){S=s;
  const u=s.update||{};$('fwInfo').textContent='Installed: v'+s.version+(u.latest?(u.available?' · New: v'+u.latest:' · Latest: v'+u.latest):'');
  $('btnFwInstall').style.display=u.available&&!u.busy?'':'none';$('btnFwInstall').textContent='⬇ Update to v'+(u.latest||'');
  if(u.status&&!fwWait)$('fwMsg').textContent=u.status;
- $('updNote').style.display=u.available?'':'none';$('updNote').textContent='Update available: v'+u.latest+' (Device tab)';}
+ $('updNote').style.display='none';$('updBar').style.display=u.available?'flex':'none';$('updBarTxt').textContent=u.busy?'Updating…':'Update available: v'+u.latest;$('updBarBtn').style.display=u.busy?'none':'';}
 
 function showVal(el){const v=$('v-'+el.dataset.k);if(!v)return;const k=el.dataset.k;
  v.textContent=k==='delay'?el.value+' s':k==='celebrationSec'?el.value+' s':k==='flashHz'?el.value+' per second':k==='brightness'?Math.round(el.value/2.55)+'%':el.value+(k==='volume'||k==='idleBrightness'?'%':'');}
